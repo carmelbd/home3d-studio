@@ -2051,10 +2051,10 @@ function withBelow(root,fl,P){const below=belowOf(fl);if(!below)return;const gb=
 const V={};
 function ensure3D(){
   if(V.r)return true;if(!has3D())return false;
-  V.r=new THREE.WebGLRenderer({antialias:true});V.r.setPixelRatio(Math.min(devicePixelRatio,HQ?2:1.5));V.r.shadowMap.autoUpdate=false;V.r.shadowMap.enabled=true;V.r.shadowMap.type=THREE.PCFSoftShadowMap;realR(V.r);
+  V.r=new THREE.WebGLRenderer({antialias:true});V.r.setPixelRatio(prOf());V.r.shadowMap.autoUpdate=false;V.r.shadowMap.enabled=true;V.r.shadowMap.type=THREE.PCFSoftShadowMap;realR(V.r);
   $('#v3').prepend(V.r.domElement);
   V.scene=new THREE.Scene();V.cam=new THREE.PerspectiveCamera(40,1,.1,500);
-  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',draw3D);V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000});
+  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',draw3D);V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true});V.ctl.addEventListener('end',()=>{V.moving=false;prLearn()});
   new ResizeObserver(size3D).observe($('#v3'));
   let down=null;const el=V.r.domElement;
   const pts=new Set();let multi=false;
@@ -2062,8 +2062,15 @@ function ensure3D(){
   el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);down=null});
   el.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(down&&!multi&&pts.size===0&&Date.now()-down.t<600&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<(e.pointerType==='touch'?10:5))pick3D(e);if(!pts.size)down=null});
   return true}
-function size3D(){if(!V.r)return;const b=$('#v3').getBoundingClientRect();if(!b.width||!b.height)return;V.r.setSize(b.width,b.height);fxSize();V.cam.aspect=b.width/b.height;V.cam.updateProjectionMatrix();draw3D()}
-function draw3D(){if(!V.r||!V.root)return;if(HQ&&fxOn())fxDraw();else V.r.render(V.scene,V.cam)}
+function size3D(){if(!V.r)return;const b=$('#v3').getBoundingClientRect();if(!b.width||!b.height)return;const k=b.width+'x'+b.height+'@'+V.r.getPixelRatio();if(V.szk!==k){V.szk=k;V.r.setSize(b.width,b.height);fxSize()}V.cam.aspect=b.width/b.height;V.cam.updateProjectionMatrix();draw3D()}
+/* draw at most once per screen frame: touch moves can arrive 120 times a second, faster than a tablet can draw */
+function draw3D(){if(!V.r||!V.root||V.dq)return;V.dq=requestAnimationFrame(drawNow)}
+function drawNow(){V.dq=0;if(!V.r||!V.root)return;if(HQ&&fxOn())fxDraw();else V.r.render(V.scene,V.cam);if(V.moving&&V.mv){V.mv.push(performance.now());if(V.mv.length>240)V.mv.shift()}}
+/* resolution: HD 2x, normal 1.5x; a device that turns out too slow while you move the house steps itself down and remembers it */
+function prCap(){let v=null;try{v=localStorage.getItem('home3d-pr')}catch(e){}return v?+v:9}
+function prOf(){return Math.max(1,Math.min(devicePixelRatio,HQ?2:1.5,prCap()))}
+function prLearn(){const m=V.mv;V.mv=null;if(!m||m.length<12||!V.r)return;const d=[];for(let i=1;i<m.length;i++)d.push(m[i]-m[i-1]);d.sort((a,b)=>a-b);const med=d[d.length>>1],cur=V.r.getPixelRatio();
+  if(med>34&&cur>1){const nx=Math.max(1,Math.round(cur*.75*4)/4);try{localStorage.setItem('home3d-pr',String(nx))}catch(e){}V.r.setPixelRatio(prOf());size3D();draw3D()}}
 function frame3D(box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),span=Math.max(s.x,s.z,4)+s.y*.6;
   V.cam.position.set(c.x,c.y+span*.95,c.z+span*1.2);V.ctl.target.copy(c);V.ctl.update()}
 /* fast path: when only on/off states or the selection changed, update the existing scene instead of rebuilding it */
@@ -2228,7 +2235,7 @@ function hdSync(){const on=hdWanted(),first=hdNow===null;
       for(const k of Object.keys(surfT)){delete surfT[k];if(surfM[k].length)surfLoad(k)}
       if(_plaster!==undefined){_plaster=undefined;plasterN()}
       if(V.cam&&!on){V.cam.far=500;V.cam.updateProjectionMatrix()}
-      if(V.r){V.r.setPixelRatio(Math.min(devicePixelRatio,HQ?2:1.5));size3D()}
+      if(V.r){V.r.setPixelRatio(prOf());size3D()}
       V.sig=null;if(ui.view==='3d'&&V.root)requestAnimationFrame(()=>render3DView())}}
   const b=$('#hqBtn');if(b){b.style.display=hdAllowed()&&(doc.hd||{}).button!==false?'':'none';b.classList.toggle('on',HQ)}
   const a=$('#hdAllowL'),c=$('#hdBtnL');if(a)a.textContent=hdCard()===false?'off on this card':(doc.hd||{}).allow!==false?'allowed':'disabled';if(c)c.textContent=(doc.hd||{}).button!==false?'shown':'hidden'}
@@ -2564,7 +2571,7 @@ function wallTouch(){if(!WALL.on)return;WALL.idle=Date.now();
 document.addEventListener('pointerdown',e=>{if(!WALL.on)return;if(!$('#saver').hidden){$('#saver').hidden=true;WALL.idle=Date.now();e.stopPropagation();e.preventDefault();return}wallTouch()},true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&WALL.on)wallWake()});
 function wallScrollable(t){for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.tagName==='DIALOG'||e.tagName==='TEXTAREA'||e.tagName==='SELECT')return true;if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return true}return false}
-document.addEventListener('touchmove',e=>{if(!WALL.on)return;if(e.touches.length>1||!wallScrollable(e.target))e.preventDefault()},{passive:false,capture:true});
+document.addEventListener('touchmove',e=>{if(!WALL.on)return;if(e.target.tagName==='CANVAS'||e.touches.length>1||!wallScrollable(e.target))e.preventDefault()},{passive:false,capture:true});
 document.addEventListener('touchstart',e=>{if(!WALL.on)return;if(e.target.tagName==='CANVAS'||e.touches.length>1)e.preventDefault()},{passive:false,capture:true});
 for(const g of['gesturestart','gesturechange'])document.addEventListener(g,e=>{if(WALL.on)e.preventDefault()},{passive:false});
 $('#wallBtn').onclick=()=>setWall(true);
