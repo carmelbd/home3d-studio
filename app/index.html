@@ -2230,9 +2230,12 @@ function rvCams(hd){const out=[],seen=new Set(),add=(id,label)=>{if(!id||seen.ha
 function roomsData(){return doc.floors.map((fl,fi)=>{
   const mains=fl.rooms.filter(r=>mainOf(fl,r)===r).sort((a,b)=>(a.y-b.y)||(a.x-b.x)),by=new Map(mains.map(r=>[r.id,[]])),loose=[];
   for(const d of fl.devices){const r=roomAt(fl,d.x,d.y),m=r&&mainOf(fl,r);(m&&by.has(m.id)?by.get(m.id):loose).push(d)}
-  return{fl,fi,rooms:mains.map(r=>({r,devs:by.get(r.id)})),loose}})}
+  /* rooms with the same name share one card on the dashboard */
+  const seen=new Map(),rooms=[];for(const r of mains){const k=rvKey(r),g=seen.get(k);if(g){g.devs.push(...by.get(r.id));g.parts.push(r)}else{const e={r,devs:[...by.get(r.id)],parts:[r]};seen.set(k,e);rooms.push(e)}}
+  return{fl,fi,rooms,loose}})}
+function rvKey(r){const nm=(r.name||'').trim().toLowerCase().replace(/\s+/g,' ');return nm?'n:'+nm:'id:'+r.id}
 function renderRooms(){const el=$('#rv');if(!el||ui.view!=='rooms')return;const P=curP(),wall=wallOn(),ed=!!ui.rvEdit,cfg=RV(),hd=new Set(cfg.hide),hr=new Set(cfg.hideRooms),
-    data=roomsData().map(x=>({...x,rooms:x.rooms.filter(o=>ed||!hr.has(o.r.id)).map(o=>({r:o.r,devs:ed?o.devs:o.devs.filter(d=>!hd.has(d.id))})),loose:ed?x.loose:x.loose.filter(d=>!hd.has(d.id))}));
+    data=roomsData().map(x=>({...x,rooms:x.rooms.filter(o=>ed||!hr.has(o.r.id)).map(o=>({r:o.r,parts:o.parts,devs:ed?o.devs:o.devs.filter(d=>!hd.has(d.id))})),loose:ed?x.loose:x.loose.filter(d=>!hd.has(d.id))}));
   const all=doc.floors.flatMap(f=>f.devices).filter(d=>!hd.has(d.id)),lamps=all.filter(isLamp),lit=lamps.filter(d=>ON.has(d.id)).length,act=all.filter(d=>!isLamp(d)&&DEV[d.kind].tap==='toggle'&&ON.has(d.id)).length;
   const multi=data.filter(x=>x.rooms.length||x.loose.length).length>1;
   const tile=(d,room)=>{const k=DEV[d.kind],on=ON.has(d.id),st=devState(d),bad=ha.on&&/^(Not linked|Not in HA|Unavailable)$/.test(st);
@@ -2248,9 +2251,9 @@ function renderRooms(){const el=$('#rv');if(!el||ui.view!=='rooms')return;const 
   let any=false;
   for(const {fl,fi,rooms,loose} of data){const withDev=rooms.filter(x=>x.devs.length),empty=rooms.filter(x=>!x.devs.length);if(!withDev.length&&!loose.length&&!empty.length)continue;any=true;
     h+=`<section class="rvfl">${multi?`<h2>${esc(fl.name)}</h2>`:''}<div class="rvgrid">`;
-    for(const {r,devs} of withDev){const sens=ha.on?devs.filter(d=>d.kind==='temp'||d.kind==='humidity'):[],rest=devs.filter(d=>!sens.includes(d)),ls=devs.filter(isLamp),on=ls.filter(d=>ON.has(d.id)).length;
+    for(const {r,devs,parts} of withDev){const sens=ha.on?devs.filter(d=>d.kind==='temp'||d.kind==='humidity'):[],rest=devs.filter(d=>!sens.includes(d)),ls=devs.filter(isLamp),on=ls.filter(d=>ON.has(d.id)).length;
       const sv=sens.map(d=>{const s=haState(d);return s&&s.state!=='unavailable'&&s.state!=='unknown'?`<span>${DEV[d.kind].emoji} ${esc(s.state)}${d.kind==='temp'?'°':'%'}</span>`:''}).join('');
-      h+=`<div class="rcard${hr.has(r.id)?' hid':''}" style="--rc:${(P.rooms||{})[r.type]||'var(--panel2)'}"><div class="rtop"><div class="rico">${ROOM_EMOJI[r.type]||'🏠'}</div><div class="rname"><b>${esc(r.name||ROOM_LABEL[r.type]||'Room')}</b><small>${groupArea(fl,r).toFixed(0)} m² · ${devs.length} device${devs.length>1?'s':''}</small></div>`+
+      h+=`<div class="rcard${hr.has(r.id)?' hid':''}" style="--rc:${(P.rooms||{})[r.type]||'var(--panel2)'}"><div class="rtop"><div class="rico">${ROOM_EMOJI[r.type]||'🏠'}</div><div class="rname"><b>${esc(r.name||ROOM_LABEL[r.type]||'Room')}</b><small>${(parts||[r]).reduce((a,x)=>a+groupArea(fl,x),0).toFixed(0)} m² · ${devs.length} device${devs.length>1?'s':''}</small></div>`+
         (sv?`<div class="rsens">${sv}</div>`:'')+
         (ed?`<button class="rlt" data-rh="${r.id}">${hr.has(r.id)?'🚫 Hidden':'👁 Shown'}</button>`:ls.length>1?`<button class="rlt${on?' on':''}" data-rl="${fi}:${r.id}" title="All lights in ${esc(r.name)}">💡 ${on}/${ls.length}</button>`:'')+
         `</div>${rest.length?`<div class="dgrid">${rest.map(d=>tile(d,r)).join('')}</div>`:''}</div>`}
@@ -2289,7 +2292,7 @@ $('#rv').addEventListener('click',e=>{
   const l=e.target.closest('[data-rl]');if(!l)return;const v=l.dataset.rl;
   if(v==='all'){const ls=doc.floors.flatMap(f=>f.devices).filter(isLamp),on=ls.filter(d=>ON.has(d.id));roomLights(on.length?on:ls);return}
   const[fi,rid]=v.split(':'),fl=doc.floors[+fi];if(!fl)return;const room=fl.rooms.find(r=>r.id===rid);if(!room)return;
-  roomLights(fl.devices.filter(d=>{const r=roomAt(fl,d.x,d.y);return r&&mainOf(fl,r)===room&&isLamp(d)}))});
+  roomLights(fl.devices.filter(d=>{const r=roomAt(fl,d.x,d.y);return r&&rvKey(mainOf(fl,r))===rvKey(room)&&isLamp(d)}))});
 
 /* ---------- HD quality ----------
    On/off is chosen per device (✨ HD in the 3D bar, saved in this browser) and switches instantly.
