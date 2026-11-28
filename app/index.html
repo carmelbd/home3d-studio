@@ -417,7 +417,7 @@ body.wall[data-wt=nordic] .wcard.glass,body.wall[data-wt=nordic] .wscene,body.wa
       <div class="v3bar" id="v3bar"><button data-v3="floor">This floor</button><button data-v3="all">Whole house</button><button data-v3="full">Full-height walls</button><button data-v3="explode">↕ Explode</button><button data-v3="night">🌙 Night</button><button data-v3="lights">💡 All lights</button><button data-v3="reset">Reset view</button><button id="hqBtn" title="HD: sharper textures, finer shadows and soft shading in corners. Heavier on slow devices.">✨ HD</button></div></div>
   <div id="rv" hidden></div>
   <div id="wall" hidden><div class="wz" data-pos="tl"></div><div class="wz" data-pos="tc"></div><div class="wz" data-pos="tr"></div><div class="wz" data-pos="bl"></div><div class="wz" data-pos="bc"></div><div class="wz" data-pos="br"></div></div>
-    <div class="wbar off" id="wallBar" hidden><button data-w="v2d">2D</button><button data-w="v3d">3D</button><button data-w="vrooms">▦ Rooms</button><button data-w="all">🏠 Whole house</button><button data-w="night">🌙 Night</button><button data-w="lights">💡 All lights</button><button data-w="reset">⟲ Reset view</button><button data-w="set">⚙ Settings</button><button data-w="exit">✕ Exit</button></div>
+    <div class="wbar off" id="wallBar" hidden><button data-w="v2d">2D</button><button data-w="v3d">3D</button><button data-w="vrooms">▦ Rooms</button><button data-w="all">🏠 Whole house</button><button data-w="night">🌙 Night</button><button data-w="lights">💡 All lights</button><button data-w="reset">⟲ Reset view</button><button data-w="lang">🌐 עברית</button><button data-w="set">⚙ Settings</button><button data-w="exit">✕ Exit</button></div>
     <div id="saver" hidden><div class="in"><div class="wtime" id="saverTime"></div><div class="wdate" id="saverDate"></div></div></div>
   </section>
   <aside id="props"></aside>
@@ -1669,7 +1669,7 @@ function renderPlan(){
   const is3=ui.view==='3d',isR=ui.view==='rooms';svg.style.display=is3||isR?'none':'';$('#zbar').style.display=is3||isR?'none':'';$('#v3').hidden=!is3;$('#rv').hidden=!isR;$('#hint').hidden=isR&&!hintMsg;
   let h;
   if(hintMsg)h=hintMsg;
-  else if(is3)h='Drag to rotate · right-drag to pan · scroll to zoom · click a light to switch it';
+  else if(is3)h=isView()&&isHe()?'גררו כדי לסובב · שתי אצבעות להזזה ולזום · הקישו על אור כדי להדליק אותו':'Drag to rotate · right-drag to pan · scroll to zoom · click a light to switch it';
   else if(ui.preview)h='Preview — tap lights, switches and plugs to see them react';
   else if(ui.tool==='draw'&&ui.extend)h=`Drag a rectangle touching “${(cur().rooms.find(x=>x.id===ui.extend)||{}).name}” to add a section · Esc to cancel`;
   else if(ui.tool==='draw')h=`Drag on the plan to draw: ${ROOM_LABEL[ui.drawType]} · Esc to cancel`;
@@ -1679,7 +1679,7 @@ function renderPlan(){
 }
 function refreshViews(){renderPlan();if(ui.view==='3d')render3DView();if(ui.view==='rooms')renderRooms()}
 function renderTabs(){hdSync();
-  $('#tabs').innerHTML=doc.floors.map((f,i)=>`<button data-floor="${i}" class="${i===ui.floor?'active':''}" title="Double-click to rename">${esc(f.name)}</button>`).join('')+`<button data-floor="add" class="ed" title="Add a floor">＋ Floor</button>`;
+  $('#tabs').innerHTML=doc.floors.map((f,i)=>`<button data-floor="${i}" class="${i===ui.floor?'active':''}" title="Double-click to rename">${esc(isView()?TN(f.name):f.name)}</button>`).join('')+`<button data-floor="add" class="ed" title="Add a floor">＋ Floor</button>`;
   $('#undoBtn').disabled=!undoS.length;$('#redoBtn').disabled=!redoS.length;
   $('#previewBtn').classList.toggle('on',ui.preview);$('#previewBtn').hidden=ui.view!=='2d';
   $('#v2Btn').classList.toggle('on',ui.view==='2d');$('#v3Btn').classList.toggle('on',ui.view==='3d');$('#vrBtn').classList.toggle('on',ui.view==='rooms');
@@ -1934,8 +1934,8 @@ $('#tabs').addEventListener('dblclick',e=>{const b=e.target.closest('[data-floor
 $('#undoBtn').onclick=doUndo;$('#redoBtn').onclick=doRedo;
 $('#previewBtn').onclick=()=>{ui.preview=!ui.preview;ui.tool='select';ui.draft=null;if(!ui.preview&&!ha.on)ON.clear();renderAll()};
 const isView=()=>document.body.classList.contains('view');
-function setViewMode(on,init){document.body.classList.toggle('view',on);ui.preview=on;ui.tool='select';ui.draft=null;ui.sel=null;if(!on&&!ha.on)ON.clear();
-  $('#viewBtn').textContent=on?'✏️ Edit':'✓ Done';$('#viewBtn').title=on?'Change the design':'Back to the house view';try{localStorage.setItem(KEY+'-view',on?'1':'0')}catch(e){}
+function setViewMode(on,init){setTimeout(langApply);document.body.classList.toggle('view',on);ui.preview=on;ui.tool='select';ui.draft=null;ui.sel=null;if(!on&&!ha.on)ON.clear();
+  $('#viewBtn').textContent=on?(isHe()?'✏️ עריכה':'✏️ Edit'):'✓ Done';$('#viewBtn').title=on?'Change the design':'Back to the house view';try{localStorage.setItem(KEY+'-view',on?'1':'0')}catch(e){}
   if(!init){renderAll();if(ui.view==='3d')requestAnimationFrame(size3D)}}
 $('#viewBtn').onclick=()=>setViewMode(!isView());
 document.addEventListener('keydown',e=>{
@@ -2060,7 +2060,7 @@ function buildFloor(fl,P,o){
     const s=mesh(new THREE.BoxGeometry(q.w,.22,q.h),mat(P.base3d),false);s.position.set(q.x+q.w/2,-.15,q.y+q.h/2);g.add(s);
     const turn=rot90!==!!ft.rot,fit=t=>{if(!t)return null;const c=t.clone();c.needsUpdate=true;c.repeat.set((turn?q.h:q.w)/ft.S,(turn?q.w:q.h)/ft.S);if(turn){c.rotation=Math.PI/2;c.center.set(.5,.5)}return c};
     const m=mesh(new THREE.BoxGeometry(q.w,.04,q.h),new THREE.MeshStandardMaterial({map:fit(ft.t),normalMap:fit(ft.n),roughnessMap:fit(ft.r),normalScale:new THREE.Vector2(.8,.8),roughness:ft.r?(fk==='wood'||fk==='wood_dark'||fk==='herringbone'?.75:1):fk==='marble'?.18:fk.includes('tile')?.35:fk==='carpet'||fk==='grass'||fk==='rubber'?1:.6}),false);m.userData.own=m.userData.ownMap=true;m.position.set(q.x+q.w/2,-.02,q.y+q.h/2);m.userData.id=r.id;g.add(m)}
-    if(o.labels&&r.w>=.9&&r.h>=.7&&mainOf(fl,r)===r){const l=labelMesh(r.name,o.area!==false?`${groupArea(fl,r).toFixed(1)} m²`:'',clamp(Math.min(r.w,r.h)*.11,.2,.34),P);l.position.set(r.x+r.w/2,.02,r.y+r.h/2);g.add(l)}
+    if(o.labels&&r.w>=.9&&r.h>=.7&&mainOf(fl,r)===r){const vh=isView()&&isHe(),l=labelMesh(vh?TN(r.name):r.name,o.area!==false?`${groupArea(fl,r).toFixed(1)} ${vh?'מ״ר':'m²'}`:'',clamp(Math.min(r.w,r.h)*.11,.2,.34),P);l.position.set(r.x+r.w/2,.02,r.y+r.h/2);g.add(l)}
   }
   const ops=openings(fl),wm=wallMats(P),glassM=glassMat(),railM=mat(C3.frame);
   for(const h of holes)for(const[a,c]of h.rails){const len=Math.hypot(c.x-a.x,c.y-a.y);if(len<.05)continue;const ang=-Math.atan2(c.y-a.y,c.x-a.x),mx=(a.x+c.x)/2,mz=(a.y+c.y)/2;
@@ -2148,7 +2148,7 @@ function prLearn(){const m=V.mv;V.mv=null;if(!m||m.length<12||!V.r||prSlow())ret
 function frame3D(box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),span=Math.max(s.x,s.z,4)+s.y*.6;
   V.cam.position.set(c.x,c.y+span*.95,c.z+span*1.2);V.ctl.target.copy(c);V.ctl.update()}
 /* fast path: when only on/off states or the selection changed, update the existing scene instead of rebuilding it */
-function sig3D(){return JSON.stringify([wallTheme(),doc.floors,doc.look,ui.floor,ui.v3all,ui.v3full,ui.explode,ui.night,curP()===PAL.dark,doc.floors.map(f=>f.items.filter(i=>i.kind==='gate'||i.kind==='pool').map(i=>gateOpen(f,i,i.kind==='pool'?'pool_cover':'gate')))])}
+function sig3D(){return JSON.stringify([wallTheme(),isView()&&dashLang(),doc.floors,doc.look,ui.floor,ui.v3all,ui.v3full,ui.explode,ui.night,curP()===PAL.dark,doc.floors.map(f=>f.items.filter(i=>i.kind==='gate'||i.kind==='pool').map(i=>gateOpen(f,i,i.kind==='pool'?'pool_cover':'gate')))])}
 function selHelper(){if(V.helper){V.scene.remove(V.helper);V.helper.geometry.dispose();V.helper=null}
   if(ui.sel){let found=null;V.root.traverse(x=>{if(x.userData.id===ui.sel&&!x.isSprite&&!found)found=x});if(found){V.helper=new THREE.BoxHelper(found,0x2f6fed);V.scene.add(V.helper)}}}
 /* lamps: a pool of point lights sized in steps of 4 for the lights that are on; switching inside a step needs no shader rebuild */
@@ -2221,6 +2221,8 @@ function devState(d){const k=DEV[d.kind],dom=k.domain;
   if(dom==='cover'&&a.current_position!=null&&st!=='closed')return`${capF(st)} · ${a.current_position}%`;
   if(dom==='media_player'&&st==='playing'&&a.media_title)return`▶ ${a.media_title}`;
   return capF(st.replace(/_/g,' '))}
+/* translate a state line like 'On · 80%' or 'Cool · 23°' piece by piece */
+function stT(st){if(!isHe()||!st)return st;return String(st).split(' · ').map(p=>HE[p]??(p.startsWith('▶')?p:p)).join(' · ')}
 const isLamp=d=>{const k=DEV[d.kind];return k.g==='light'&&k.domain!=='scene'};
 const RV=()=>doc.rooms=Object.assign({hide:[],hideRooms:[],lights:true,count:true,empty:true,cams:true,theme:''},doc.rooms||{});
 /* cameras for the Rooms dashboard: camera / doorbell devices on the plan, plus the wall display's camera list */
@@ -2239,34 +2241,35 @@ function renderRooms(){const el=$('#rv');if(!el||ui.view!=='rooms')return;const 
   const all=doc.floors.flatMap(f=>f.devices).filter(d=>!hd.has(d.id)),lamps=all.filter(isLamp),lit=lamps.filter(d=>ON.has(d.id)).length,act=all.filter(d=>!isLamp(d)&&DEV[d.kind].tap==='toggle'&&ON.has(d.id)).length;
   const multi=data.filter(x=>x.rooms.length||x.loose.length).length>1;
   const tile=(d,room)=>{const k=DEV[d.kind],on=ON.has(d.id),st=devState(d),bad=ha.on&&/^(Not linked|Not in HA|Unavailable)$/.test(st);
-    const hid=hd.has(d.id);return`<button class="dt${on&&!ed?' on':''}${bad?' bad':''}${hid?' hid':''}" data-rd="${d.id}" style="--dc:${k.color}" title="${esc(d.name)}${d.entity?' — '+esc(d.entity):''}"><i>${k.emoji}</i><b>${esc(devShort(d,room))}</b><small>${ed?(hid?'🚫 Hidden':'👁 Shown'):esc(st)}</small></button>`};
+    const hid=hd.has(d.id);return`<button class="dt${on&&!ed?' on':''}${bad?' bad':''}${hid?' hid':''}" data-rd="${d.id}" style="--dc:${k.color}" title="${esc(d.name)}${d.entity?' — '+esc(d.entity):''}"><i>${k.emoji}</i><b>${esc(TN(devShort(d,room)))}</b><small>${ed?(hid?'🚫 '+T('Hidden'):'👁 '+T('Shown')):esc(stT(st))}</small></button>`};
   const canEd=!wall;document.body.classList.toggle('rvediting',ed&&wall);
-  let h=ed?`<div class="rvhead rvedit"><h1>✏️ Customize the dashboard</h1><button class="rvchip on" data-rv="done">✓ Done</button></div>`+
-      `<p class="rvtip">Tap a device or a room's 👁 to hide or show it. Hidden ones are faded here and left out of the dashboard.</p>`+
-      `<div class="rvopts"><label><input type="checkbox" data-rvo="lights"${cfg.lights?' checked':''}> 💡 "Lights on" button at the top</label><label><input type="checkbox" data-rvo="count"${cfg.count?' checked':''}> Number of devices</label><label><input type="checkbox" data-rvo="empty"${cfg.empty?' checked':''}> List of rooms without devices</label><label><input type="checkbox" data-rvo="cams"${cfg.cams?' checked':''}> 📷 Cameras</label></div>`+
-      `<div class="rvthemes"><b>🎨 Style</b>${RV_THEMES.map(([k,l,g])=>`<button class="rvth${(cfg.theme||'')===k?' on':''}" data-rvt="${k}"><i style="background:${g}"></i>${l}</button>`).join('')}</div>`
-    :wall?'':`<div class="rvhead"><h1>${esc(doc.title||'My home')}</h1>`+
-    (lamps.length&&cfg.lights?`<button class="rvchip${lit?' on':''}" data-rl="all">💡 ${lit?`${lit} light${lit>1?'s':''} on · turn off`:'All lights off'}</button>`:'')+
-    (act?`<span class="rvchip">⚡ ${act} on</span>`:'')+(cfg.count?`<span class="rvchip">${all.length} devices</span>`:'')+(canEd?`<button class="rvchip" data-rv="edit" title="Choose which rooms and devices show here">✏️ Customize</button>`:'')+`</div>`;
+  let h=ed?`<div class="rvhead rvedit"><h1>✏️ ${T('Customize the dashboard')}</h1><button class="rvchip on" data-rv="done">✓ ${T('Done')}</button></div>`+
+      `<p class="rvtip">${T("Tap a device or a room's 👁 to hide or show it. Hidden ones are faded here and left out of the dashboard.")}</p>`+
+      `<div class="rvopts"><label><input type="checkbox" data-rvo="lights"${cfg.lights?' checked':''}> 💡 ${T('"Lights on" button at the top')}</label><label><input type="checkbox" data-rvo="count"${cfg.count?' checked':''}> ${T('Number of devices')}</label><label><input type="checkbox" data-rvo="empty"${cfg.empty?' checked':''}> ${T('List of rooms without devices')}</label><label><input type="checkbox" data-rvo="cams"${cfg.cams?' checked':''}> 📷 ${T('Cameras')}</label></div>`+
+      `<div class="rvthemes"><b>🎨 ${T('Style')}</b>${RV_THEMES.map(([k,l,g])=>`<button class="rvth${(cfg.theme||'')===k?' on':''}" data-rvt="${k}"><i style="background:${g}"></i>${l}</button>`).join('')}</div>`
+    :wall?'':`<div class="rvhead"><h1>${esc(TN(doc.title||'My home'))}</h1>`+
+    (lamps.length&&cfg.lights?`<button class="rvchip${lit?' on':''}" data-rl="all">💡 ${lit?(isHe()?`${lit} ${lit>1?'אורות דולקים':'אור דולק'} · ${T('turn off')}`:`${lit} light${lit>1?'s':''} on · turn off`):T('All lights off')}</button>`:'')+
+    (act?`<span class="rvchip">⚡ ${act} ${T('on')}</span>`:'')+(cfg.count?`<span class="rvchip">${all.length} ${T('devices')}</span>`:'')+`<button class="rvchip" data-rlang="1" title="English / עברית">🌐 ${isHe()?'English':'עברית'}</button>`+(canEd?`<button class="rvchip" data-rv="edit" title="${T('Choose which rooms and devices show here')}">✏️ ${T('Customize')}</button>`:'')+`</div>`;
   let any=false;
   for(const {fl,fi,rooms,loose} of data){const withDev=rooms.filter(x=>x.devs.length),empty=rooms.filter(x=>!x.devs.length);if(!withDev.length&&!loose.length&&!empty.length)continue;any=true;
-    h+=`<section class="rvfl">${multi?`<h2>${esc(fl.name)}</h2>`:''}<div class="rvgrid">`;
+    h+=`<section class="rvfl">${multi?`<h2>${esc(TN(fl.name))}</h2>`:''}<div class="rvgrid">`;
     for(const {r,devs,parts} of withDev){const sens=ha.on?devs.filter(d=>d.kind==='temp'||d.kind==='humidity'):[],rest=devs.filter(d=>!sens.includes(d)),ls=devs.filter(isLamp),on=ls.filter(d=>ON.has(d.id)).length;
       const sv=sens.map(d=>{const s=haState(d);return s&&s.state!=='unavailable'&&s.state!=='unknown'?`<span>${DEV[d.kind].emoji} ${esc(s.state)}${d.kind==='temp'?'°':'%'}</span>`:''}).join('');
-      h+=`<div class="rcard${hr.has(r.id)?' hid':''}" style="--rc:${(P.rooms||{})[r.type]||'var(--panel2)'}"><div class="rtop"><div class="rico">${ROOM_EMOJI[r.type]||'🏠'}</div><div class="rname"><b>${esc(r.name||ROOM_LABEL[r.type]||'Room')}</b><small>${(parts||[r]).reduce((a,x)=>a+groupArea(fl,x),0).toFixed(0)} m² · ${devs.length} device${devs.length>1?'s':''}</small></div>`+
+      h+=`<div class="rcard${hr.has(r.id)?' hid':''}" style="--rc:${(P.rooms||{})[r.type]||'var(--panel2)'}"><div class="rtop"><div class="rico">${ROOM_EMOJI[r.type]||'🏠'}</div><div class="rname"><b>${esc(TN(r.name||ROOM_LABEL[r.type]||'Room'))}</b><small>${(parts||[r]).reduce((a,x)=>a+groupArea(fl,x),0).toFixed(0)} ${isHe()?'מ״ר':'m²'} · ${devs.length} ${isHe()?(devs.length>1?'מכשירים':'מכשיר'):'device'+(devs.length>1?'s':'')}</small></div>`+
         (sv?`<div class="rsens">${sv}</div>`:'')+
-        (ed?`<button class="rlt" data-rh="${r.id}">${hr.has(r.id)?'🚫 Hidden':'👁 Shown'}</button>`:ls.length>1?`<button class="rlt${on?' on':''}" data-rl="${fi}:${r.id}" title="All lights in ${esc(r.name)}">💡 ${on}/${ls.length}</button>`:'')+
+        (ed?`<button class="rlt" data-rh="${r.id}">${hr.has(r.id)?'🚫 '+T('Hidden'):'👁 '+T('Shown')}</button>`:ls.length>1?`<button class="rlt${on?' on':''}" data-rl="${fi}:${r.id}" title="${T('All lights in')} ${esc(TN(r.name))}">💡 ${on}/${ls.length}</button>`:'')+
         `</div>${rest.length?`<div class="dgrid">${rest.map(d=>tile(d,r)).join('')}</div>`:''}</div>`}
-    if(loose.length)h+=`<div class="rcard"><div class="rtop"><div class="rico">📍</div><div class="rname"><b>Other</b><small>Not inside a room</small></div></div><div class="dgrid">${loose.map(d=>tile(d,null)).join('')}</div></div>`;
-    h+=`</div>${empty.length&&!wall&&cfg.empty?`<p class="rvmore">No devices yet: ${empty.map(x=>esc(x.r.name||ROOM_LABEL[x.r.type])).join(' · ')}</p>`:''}</section>`}
-  if(!any)h+=`<div class="rvnone"><p style="font-size:40px;margin:0">🏠</p><p>No rooms yet. Draw your rooms in <b>2D</b> and add devices to them, and they show up here as a dashboard.</p></div>`;
+    if(loose.length)h+=`<div class="rcard"><div class="rtop"><div class="rico">📍</div><div class="rname"><b>${T('Other')}</b><small>${T('Not inside a room')}</small></div></div><div class="dgrid">${loose.map(d=>tile(d,null)).join('')}</div></div>`;
+    h+=`</div>${empty.length&&!wall&&cfg.empty?`<p class="rvmore">${T('No devices yet:')} ${empty.map(x=>esc(TN(x.r.name||ROOM_LABEL[x.r.type]))).join(' · ')}</p>`:''}</section>`}
+  if(!any)h+=`<div class="rvnone"><p style="font-size:40px;margin:0">🏠</p><p>${T('No rooms yet. Draw your rooms in <b>2D</b> and add devices to them, and they show up here as a dashboard.')}</p></div>`;
   if(!el.querySelector('#rvbody'))el.innerHTML='<div class="rvsky"><i></i><i></i><i></i><i></i></div><div id="rvsc"><div id="rvtop"></div><div id="rvcams"></div><div id="rvbody"></div></div>';
+  el.dir=isHe()?'rtl':'';
   const th=String((window.HOME3D_CONFIG||{}).rooms_theme||cfg.theme||'').toLowerCase().replace(/[^a-z]/g,'');if(th)el.dataset.th=th;else delete el.dataset.th;
   const sc=$('#rvsc'),top=sc.scrollTop;
   const cut=h.indexOf('<section class="rvfl">'),head=cut<0?(any?h:''):h.slice(0,cut),body=cut<0?(any?'':h):h.slice(cut);
   $('#rvtop').innerHTML=head;$('#rvbody').innerHTML=body;
-  const cams=cfg.cams&&!ed?rvCams(hd):[],sig=JSON.stringify(cams)+ha.on,cz=$('#rvcams');
-  if(cz.dataset.sig!==sig){cz.dataset.sig=sig;cz.innerHTML=cams.length?`<section class="rvfl"><h2>📷 Cameras</h2><div class="rvcamg">${cams.map(([id,l])=>`<button class="rvcam" data-rcam="${esc(id)}"><img data-cam="${esc(id)}" alt="" hidden><i>${ha.on?'Loading…':'The picture shows in Home Assistant'}</i><span>${esc(l)}</span></button>`).join('')}</div></section>`:'';rvCamTick(true)}
+  const cams=cfg.cams&&!ed?rvCams(hd):[],sig=JSON.stringify(cams)+ha.on+dashLang(),cz=$('#rvcams');
+  if(cz.dataset.sig!==sig){cz.dataset.sig=sig;cz.innerHTML=cams.length?`<section class="rvfl"><h2>📷 ${T('Cameras')}</h2><div class="rvcamg">${cams.map(([id,l])=>`<button class="rvcam" data-rcam="${esc(id)}"><img data-cam="${esc(id)}" alt="" hidden><i>${ha.on?T('Loading…'):T('The picture shows in Home Assistant')}</i><span>${esc(TN(l))}</span></button>`).join('')}</div></section>`:'';rvCamTick(true)}
   sc.scrollTop=top;
   if(wall&&!ed)requestAnimationFrame(()=>{let t=0,bt=0;const H=el.getBoundingClientRect();
     for(const z of document.querySelectorAll('#wall .wz')){if(!z.children.length)continue;const r=z.getBoundingClientRect();if(!r.height)continue;
@@ -2278,11 +2281,12 @@ let rvCamT=0;function rvCamTick(now){if(ui.view!=='rooms'||!ha.on||document.hidd
 setInterval(()=>rvCamTick(false),1000);
 function roomLights(ls){if(!ls.length||(wallOn()&&!W().control))return;const any=ls.some(d=>ON.has(d.id));
   if(ha.on)haLights(ls,!any);else for(const d of ls)any?ON.delete(d.id):ON.add(d.id);
-  flash(any?'Lights off':'Lights on');renderRooms()}
+  flash(any?T('Lights off'):T('Lights on'));renderRooms()}
 function rvFlip(list,id){const c=RV(),s=new Set(c[list]);s.has(id)?s.delete(id):s.add(id);c[list]=[...s];save();renderRooms()}
 $('#rv').addEventListener('change',e=>{const o=e.target.dataset.rvo;if(!o)return;RV()[o]=e.target.checked;save();renderRooms()});
 $('#rv').addEventListener('click',e=>{
   const m=e.target.closest('[data-rv]');if(m){ui.rvEdit=m.dataset.rv==='edit';renderRooms();return}
+  if(e.target.closest('[data-rlang]')){langSet(isHe()?'en':'he');return}
   const tb=e.target.closest('[data-rvt]');if(tb){RV().theme=tb.dataset.rvt;save();renderRooms();return}
   const rh=e.target.closest('[data-rh]');if(rh){rvFlip('hideRooms',rh.dataset.rh);return}
   const t=e.target.closest('[data-rd]');
@@ -2357,6 +2361,58 @@ function fxDraw(){const r=V.r,s=V.fx.ssao,u=s.ssaoMaterial.uniforms,sc=V.scene,o
   for(const o of over)o.visible=true;for(const o of solid)o.visible=false;const bg=sc.background,ac=r.autoClear;sc.background=null;r.autoClear=false;
   try{r.render(sc,V.cam)}finally{for(const o of solid)o.visible=true;sc.background=bg;r.autoClear=ac}}
 
+
+/* ---------- dashboard language: English / עברית (Rooms dashboard and wall display) ---------- */
+const HE={'Customize the dashboard':'התאמת הדשבורד','Done':'סיום',"Tap a device or a room's 👁 to hide or show it. Hidden ones are faded here and left out of the dashboard.":'הקישו על מכשיר או על 👁 של חדר כדי להסתיר או להציג אותו. מוסתרים נראים כאן חיוורים ולא יופיעו בדשבורד.',
+  '"Lights on" button at the top':'כפתור "אורות דולקים" למעלה','Number of devices':'מספר המכשירים','List of rooms without devices':'רשימת חדרים בלי מכשירים','Cameras':'מצלמות','Style':'סגנון',
+  'All lights off':'כל האורות כבויים','turn off':'לכבות','on':'דולקים','devices':'מכשירים','device':'מכשיר','Customize':'התאמה','Choose which rooms and devices show here':'בחירת החדרים והמכשירים שיופיעו כאן',
+  'Hidden':'מוסתר','Shown':'מוצג','All lights in':'כל האורות ב','Other':'אחר','Not inside a room':'לא בתוך חדר','No devices yet:':'עדיין בלי מכשירים:',
+  'No rooms yet. Draw your rooms in <b>2D</b> and add devices to them, and they show up here as a dashboard.':'עדיין אין חדרים. ציירו את החדרים ב-<b>2D</b> והוסיפו להם מכשירים, והם יופיעו כאן כדשבורד.',
+  'Loading…':'טוען…','The picture shows in Home Assistant':'התמונה מופיעה ב-Home Assistant','Not found in HA':'לא נמצא ב-HA','Camera picture appears when connected to HA':'תמונת המצלמה תופיע בחיבור ל-HA',
+  'Lights off':'האורות כובו','Lights on':'האורות הודלקו','light on':'אור דולק','lights on':'אורות דולקים',
+  'On':'דולק','Off':'כבוי','Tap to run':'הקישו להפעלה','Not linked':'לא מקושר','Not in HA':'לא ב-HA','Unavailable':'לא זמין','not found in HA':'לא נמצא ב-HA',
+  'Cool':'קירור','Heat':'חימום','Heat cool':'חימום/קירור','Auto':'אוטומטי','Dry':'ייבוש','Fan only':'מאוורר','Open':'פתוח','Closed':'סגור','Opening':'נפתח','Closing':'נסגר','Stopped':'נעצר',
+  'Playing':'מנגן','Paused':'מושהה','Idle':'במנוחה','Standby':'המתנה','Buffering':'טוען','Locked':'נעול','Unlocked':'פתוח','Locking':'ננעל','Unlocking':'נפתח','Jammed':'תקוע',
+  'Home':'בבית','Not home':'לא בבית','Away':'לא בבית','Detected':'זוהה','Clear':'פנוי','Cleaning':'מנקה','Docked':'בעגינה','Returning':'חוזר','Recording':'מקליט','Streaming':'משדר',
+  'Armed away':'דרוך (בחוץ)','Armed home':'דרוך (בבית)','Armed night':'דרוך (לילה)','Disarmed':'מנוטרל','Triggered':'הופעל','Unknown':'לא ידוע','Above horizon':'יום','Below horizon':'לילה',
+  'Rooms':'חדרים','Whole house':'כל הבית','Night':'לילה','All lights':'כל האורות','Reset view':'איפוס תצוגה','Settings':'הגדרות','Exit':'יציאה','Tap again to exit':'הקישו שוב ליציאה',
+  'Weather':'מזג אוויר','Today':'היום','H':'מקס','L':'מינ','Feels':'מרגיש','Finding the location…':'מאתר מיקום…','No location yet':'עדיין אין מיקום','That person or phone has no location':'לאדם או לטלפון הזה אין מיקום',
+  'Weather service not reachable':'שירות מזג האוויר לא זמין','Connect to Home Assistant':'התחברו ל-Home Assistant',
+  'Sunny':'שמשי','Partly cloudy':'מעונן חלקית','Cloudy':'מעונן','Fog':'ערפל','Rainy':'גשום','Pouring':'גשם חזק','Snowy':'שלג','Snowy rainy':'שלג וגשם','Hail':'ברד','Thunderstorm':'סופת רעמים','Windy':'רוחות','Clear night':'לילה בהיר','Warning':'אזהרה'};
+/* words for room and device names (longest phrase wins); [plain, before-another-word] */
+const HEW={'living room':['סלון'],'dining room':['פינת אוכל'],'dining':['פינת אוכל'],'kitchen':['מטבח'],'master bedroom':['חדר שינה הורים'],'bedroom':['חדר שינה'],'master':['הורים'],'kids room':['חדר ילדים'],'kids':['ילדים'],
+  'office':['משרד'],'bathroom':['חדר רחצה'],'toilet':['שירותים'],'wc':['שירותים'],'guest toilet':['שירותי אורחים'],'laundry':['כביסה'],'laundry room':['חדר כביסה'],'hallway':['מסדרון'],'hall':['מסדרון'],'corridor':['מסדרון'],'stairs':['מדרגות'],'staircase':['חדר מדרגות'],
+  'storage':['מחסן'],'closet':['ארון'],'walk-in closet':['חדר ארונות'],'walk-in':['חדר ארונות'],'safe room':['ממ"ד'],'mamad':['ממ"ד'],'balcony':['מרפסת'],'terrace':['מרפסת'],'patio':['פטיו'],'garden':['גינה'],'yard':['חצר'],'lawn':['דשא'],'parking':['חניה'],'garage':['חניה'],
+  'entrance':['כניסה'],'entryway':['כניסה'],'entry':['כניסה'],'front door':['דלת כניסה'],'gym':['חדר כושר'],'guest room':['חדר אורחים'],'guest':['אורחים'],'shower':['מקלחת'],'roof':['גג'],'pool':['בריכה'],'apartment':['דירה'],'balcony / patio':['מרפסת'],'garden / lawn':['גינה'],'outdoor paving':['ריצוף חוץ'],'gravel yard':['חצר חצץ'],'storage / closet':['מחסן'],'kids room':['חדר ילדים'],'first floor':['קומה ראשונה'],'ground floor':['קומת קרקע'],'second floor':['קומה שנייה'],'floor':['קומה'],'house':['בית'],'home':['בית'],
+  'room':['חדר'],'study':['חדר עבודה'],'playroom':['חדר משחקים'],'twins':['תאומים'],'basement':['מרתף'],'attic':['עליית גג'],'pergola':['פרגולה'],'island':['אי'],'bar':['בר'],'wardrobe':['ארון בגדים'],
+  'light':['תאורה','תאורת'],'lights':['תאורה','תאורת'],'lighting':['תאורה','תאורת'],'lamp':['מנורה','מנורת'],'lamps':['מנורות'],'spot':['ספוט'],'spots':['ספוטים'],'downlights':['ספוטים'],'pendant':['מנורה תלויה'],'pendants':['מנורות תלויות'],
+  'ceiling light':['תאורת תקרה'],'chandelier':['נברשת'],'led strip':['פס לד'],'led':['לד'],'strip':['פס לד'],'wall light':['מנורת קיר'],'floor lamp':['מנורה עומדת'],'night light':['מנורת לילה'],
+  'switch':['מתג'],'plug':['שקע'],'socket':['שקע'],'ac':['מזגן'],'a/c':['מזגן'],'air conditioner':['מזגן'],'aircon':['מזגן'],'heater':['תנור חימום'],'fan':['מאוורר'],'ceiling fan':['מאוורר תקרה'],
+  'tv':['טלוויזיה'],'television':['טלוויזיה'],'speaker':['רמקול'],'speakers':['רמקולים'],'soundbar':['מקרן קול'],'camera':['מצלמה','מצלמת'],'doorbell':['פעמון דלת'],'lock':['מנעול'],'door lock':['מנעול דלת'],
+  'curtain':['וילון'],'curtains':['וילונות'],'shutter':['תריס'],'shutters':['תריסים'],'blinds':['תריסים'],'blind':['תריס'],'boiler':['דוד'],'water heater':['דוד'],'sensor':['חיישן'],
+  'temperature':['טמפרטורה'],'humidity':['לחות'],'motion':['תנועה'],'motion sensor':['חיישן תנועה'],'presence':['נוכחות'],'presence sensor':['חיישן נוכחות'],'door':['דלת'],'window':['חלון'],'gate':['שער'],
+  'vacuum':['שואב אבק'],'robot vacuum':['שואב רובוטי'],'projector':['מקרן'],'console':['קונסולה'],'smoke detector':['גלאי עשן'],'leak sensor':['חיישן הצפה'],'alarm':['אזעקה'],'power':['צריכת חשמל'],'scene':['סצנה'],
+  'main':['ראשי'],'front':['קדמי'],'back':['אחורי'],'left':['שמאל'],'right':['ימין'],'upper':['עליון'],'lower':['תחתון'],'big':['גדול'],'small':['קטן'],'wall':['קיר'],'mirror':['מראה'],'bed':['מיטה'],'desk':['שולחן'],'sofa':['ספה'],
+  'good night':['לילה טוב'],'night':['לילה'],'morning':['בוקר'],'good morning':['בוקר טוב'],'arrival':['הגעה'],'away':['יציאה'],'wake up':['השכמה'],'movie':['סרט'],'all off':['הכל כבוי'],
+  'wall switch':['מתג קיר'],'smart plug':['שקע חכם'],'power meter':['מונה חשמל'],'dehumidifier':['מסיר לחות'],'electric gate':['שער חשמלי'],'pool cover / screen':['כיסוי בריכה'],'smart lock':['מנעול חכם'],
+  'door / window sensor':['חיישן דלת/חלון'],'water leak sensor':['חיישן הצפה'],'game console':['קונסולת משחק'],'scene button':['כפתור סצנה'],'shutter / blinds':['תריס'],'led strip light':['פס לד']};
+function dashLang(){let v=null;try{v=localStorage.getItem('home3d-lang')}catch(e){}if(v==='he'||v==='en')return v;const c=(window.HOME3D_CONFIG||{}).language;if(c==='he'||c==='en')return c;return doc.rooms&&doc.rooms.lang==='he'?'he':'en'}
+const isHe=()=>dashLang()==='he';
+const T=s=>isHe()?(HE[s]??s):s;
+/* translate a name: whole phrase, or every word known (then put in Hebrew order); anything unknown stays as written */
+function TN(name){if(!isHe()||!name)return name;const raw=String(name).trim();if(/[֐-׿]/.test(raw))return raw;
+  {const hm=raw.match(/^(.+?)['’]s\s+(home|house|apartment)$/i);if(hm)return'הבית של '+hm[1];if(/^my (home|house)$/i.test(raw))return'הבית שלי'}
+  const pm=raw.match(/^(.*?)(\s*\([^)]*\))?$/),core=pm[1].replace(/['’]s\b/gi,'').replace(/['’]/g,''),em=core.match(/^([^A-Za-z]*)(.*?)([^A-Za-z0-9]*)$/),pre=em[1],suf=em[3]+(pm[2]||''),m=em[2].match(/^(.*?)(\s+\d+)?$/),base=m[1],num=(m[2]||'')+suf,low=base.toLowerCase().replace(/\s+/g,' ');
+  if(!low)return raw;if(HEW[low])return pre+HEW[low][0]+num;const ws=low.split(' '),parts=[];
+  for(let i=0;i<ws.length;){let hit=0;for(let j=ws.length;j>i;j--){if(HEW[ws.slice(i,j).join(' ')]){hit=j;break}}if(!hit)return raw;parts.push(HEW[ws.slice(i,hit).join(' ')]);i=hit}
+  const he=parts.reverse().map((p,i,a)=>i<a.length-1&&p[1]?p[1]:p[0]);return pre+he.join(' ')+num}
+const TS=st=>{if(!isHe())return st;return HE[st]??st};
+function langApply(){const he=isHe(),vh=he&&isView(),V3={floor:['This floor','הקומה הזו'],all:['Whole house','כל הבית'],full:['Full-height walls','קירות מלאים'],explode:['↕ Explode','↕ פירוק קומות'],night:['🌙 Night','🌙 לילה'],lights:['💡 All lights','💡 כל האורות'],reset:['Reset view','איפוס תצוגה']};
+  for(const[k,[en,hb]]of Object.entries(V3)){const b=document.querySelector(`#v3bar [data-v3=${k}]`);if(b)b.textContent=vh?hb:en}
+  {const b=$('#vrBtn');if(b)b.textContent=vh?'▦ חדרים':'▦ Rooms';const w=$('#wallBtn');if(w)w.textContent=vh?'⛶ מסך קיר':'⛶ Wall';const v=$('#viewBtn');if(v&&isView())v.textContent=vh?'✏️ עריכה':'✏️ Edit';const v3=$('#v3bar');if(v3)v3.dir=vh?'rtl':''}for(const id of['#rv','#wall','#wallBar','#camPop'])for(const el of document.querySelectorAll(id))el.dir=he?'rtl':'';
+  const bar=$('#wallBar');if(bar){const L={v2d:'2D',v3d:'3D',vrooms:'▦ '+T('Rooms'),all:'🏠 '+T('Whole house'),night:'🌙 '+T('Night'),lights:'💡 '+T('All lights'),reset:'⟲ '+T('Reset view'),set:'⚙ '+T('Settings'),exit:'✕ '+T('Exit'),lang:he?'🌐 English':'🌐 עברית'};
+    for(const[k,t]of Object.entries(L)){const b=bar.querySelector(`[data-w=${k}]`);if(b&&!b.classList.contains('confirm'))b.textContent=t}}}
+function langSet(v){try{localStorage.setItem('home3d-lang',v)}catch(e){}langApply();refreshViews();if(WALL.on)wallRender()}
 /* ---------- export ---------- */
 function svgFile(fl,P,ex){return`<svg xmlns="http://www.w3.org/2000/svg" width="${fl.w*K}" height="${fl.h*K}" viewBox="0 0 ${fl.w*K} ${fl.h*K}">${renderInner(fl,P,{grid:false,devices:false,area:ex.area,idp:'x'})}</svg>\n`}
 let XR=null;
@@ -2469,12 +2525,13 @@ const wallOn=()=>WALL.on;
 function wallColor(){const w=W();return w.color==='auto'?wallTheme()?'var(--text)':(ui.night||curP()===PAL.dark?'#f2f5fa':'#1b2230'):w.color}
 function fmtTime(d,w){let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0'),ap='';if(!w.h24){ap=h<12?'AM':'PM';h=h%12||12}
   return`${w.h24?String(h).padStart(2,'0'):h}:${m}${w.secs?`<small>${String(d.getSeconds()).padStart(2,'0')}</small>`:''}${ap?`<small>${ap}</small>`:''}`}
-const fmtDate=d=>d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+const fmtDate=d=>d.toLocaleDateString(isHe()?'he-IL':undefined,{weekday:'long',day:'numeric',month:'long'});
 function analog(d,px,col){const a=(v,max)=>v/max*Math.PI*2,hand=(ang,len,w)=>`<line x1="50" y1="50" x2="${n(50+Math.sin(ang)*len)}" y2="${n(50-Math.cos(ang)*len)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
   let t='';for(let i=0;i<12;i++){const g=a(i,12);t+=`<line x1="${n(50+Math.sin(g)*40)}" y1="${n(50-Math.cos(g)*40)}" x2="${n(50+Math.sin(g)*(i%3?44:46))}" y2="${n(50-Math.cos(g)*(i%3?44:46))}" stroke="${col}" stroke-width="${i%3?1.2:2.4}" opacity=".8"/>`}
   return`<svg width="${px}" height="${px}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="none" stroke="${col}" stroke-width="1.5" opacity=".5"/>${t}${hand(a(d.getHours()%12+d.getMinutes()/60,12),24,3.6)}${hand(a(d.getMinutes()+d.getSeconds()/60,60),35,2.4)}${W().secs?`<line x1="50" y1="50" x2="${n(50+Math.sin(a(d.getSeconds(),60))*38)}" y2="${n(50-Math.cos(a(d.getSeconds(),60))*38)}" stroke="#ef4444" stroke-width="1"/>`:''}<circle cx="50" cy="50" r="2.6" fill="${col}"/></svg>`}
 const WEATHER_EM={sunny:'☀️','clear-night':'🌙',partlycloudy:'⛅',cloudy:'☁️',rainy:'🌧️',pouring:'🌧️',lightning:'🌩️','lightning-rainy':'⛈️',snowy:'🌨️',fog:'🌫️',windy:'💨','windy-variant':'💨',hail:'🌨️',exceptional:'⚠️'};
-const wText=c=>({partlycloudy:'partly cloudy','clear-night':'clear','lightning-rainy':'thunderstorm','windy-variant':'windy',exceptional:'warning'}[c]||(c||'').replace(/-/g,' ')).replace(/^./,x=>x.toUpperCase());
+const wText=c=>T(wText0(c));
+const wText0=c=>({partlycloudy:'partly cloudy','clear-night':'clear','lightning-rainy':'thunderstorm','windy-variant':'windy',exceptional:'warning'}[c]||(c||'').replace(/-/g,' ')).replace(/^./,x=>x.toUpperCase());
 function stOf(id){const h=ha.on&&hass();return h&&h.states[id]}
 const wHass=()=>ha.on&&hass();
 function wxData(){const w=W();
@@ -2572,15 +2629,15 @@ function wallRender(){if(!WALL.on)return;const w=W(),d=new Date(),col=wallColor(
     const rows=[];if(fc){const hourly=fc.type==='hourly',seen=new Set();
       for(const f of fc.list){const t=new Date(f.datetime);if(isNaN(t))continue;const key=hourly?t.toISOString().slice(0,13):t.toDateString();
         if(!hourly&&t<d&&t.toDateString()!==d.toDateString())continue;if(hourly&&t<d-36e5)continue;if(seen.has(key)||(fc.type==='twice_daily'&&f.is_daytime===false))continue;
-        seen.add(key);rows.push({t,f,label:hourly?String(t.getHours()).padStart(2,'0')+':00':t.toDateString()===d.toDateString()?'Today':t.toLocaleDateString(undefined,{weekday:'short'})});if(rows.length>=5)break}}
+        seen.add(key);rows.push({t,f,label:hourly?String(t.getHours()).padStart(2,'0')+':00':t.toDateString()===d.toDateString()?'Today':t.toLocaleDateString(isHe()?'he-IL':undefined,{weekday:'short'})});if(rows.length>=5)break}}
     const today=rows[0]&&rows[0].label==='Today'?rows[0].f:null,hi=today?today.temperature:null,lo=today?today.templow:null;
     let h='';
-    if(!ok)h=`<div class="wx-top"><div><div class="wx-place">Weather</div><div class="wx-cond" style="margin-top:.6em">${esc(wx.msg||'Connect to Home Assistant')}</div></div>${wIcon('partlycloudy',false)}</div>`;
+    if(!ok)h=`<div class="wx-top"><div><div class="wx-place">${T('Weather')}</div><div class="wx-cond" style="margin-top:.6em">${esc(T(wx.msg||'Connect to Home Assistant'))}</div></div>${wIcon('partlycloudy',false)}</div>`;
     else{h=`<div class="wx-top"><div style="min-width:0">${wx.place?`<div class="wx-place">📍 ${esc(wx.place)}</div>`:''}<div class="wx-temp">${deg(wx.temp)}</div><div class="wx-cond">${esc(wText(wx.cond))}</div>`+
-        `<div class="wx-hl">${[hi!=null?`H ${deg(hi)}`:'',lo!=null?`L ${deg(lo)}`:'',wx.feels!=null?`Feels ${deg(wx.feels)}`:''].filter(Boolean).join(' · ')}</div></div>${wIcon(wx.cond,night)}</div>`;
+        `<div class="wx-hl">${[hi!=null?`${T('H')} ${deg(hi)}`:'',lo!=null?`${T('L')} ${deg(lo)}`:'',wx.feels!=null?`${T('Feels')} ${deg(wx.feels)}`:''].filter(Boolean).join(' · ')}</div></div>${wIcon(wx.cond,night)}</div>`;
       if(w.weatherStyle==='forecast'&&rows.length){const lows=rows.map(r=>r.f.templow??r.f.temperature),highs=rows.map(r=>r.f.temperature),mn=Math.min(...lows,wx.temp??Infinity),mx=Math.max(...highs,wx.temp??-Infinity),span=Math.max(1,mx-mn);
         h+=`<div class="wx-days">${rows.map((r,ix)=>{const l=r.f.templow??r.f.temperature,u=r.f.temperature,a=(l-mn)/span*100,b=Math.max(4,(u-l)/span*100),now=ix===0&&r.label==='Today'&&wx.temp!=null?(wx.temp-mn)/span*100:null;
-          return`<span class="d">${esc(r.label)}</span>${wIcon(r.f.condition,false,'')}<span class="lo">${deg(l)}</span><span class="wx-bar"><i style="left:${n(a)}%;width:${n(b)}%;--bw:${n(10000/b)}%;--bp:${n(b>=99.9?0:a/(100-b)*100)}%"></i>${now!=null?`<b style="left:${n(Math.min(100,Math.max(0,now)))}%"></b>`:''}</span><span class="hi">${deg(u)}</span>`}).join('')}</div>`}
+          return`<span class="d">${esc(T(r.label))}</span>${wIcon(r.f.condition,false,'')}<span class="lo">${deg(l)}</span><span class="wx-bar"><i style="left:${n(a)}%;width:${n(b)}%;--bw:${n(10000/b)}%;--bp:${n(b>=99.9?0:a/(100-b)*100)}%"></i>${now!=null?`<b style="left:${n(Math.min(100,Math.max(0,now)))}%"></b>`:''}</span><span class="hi">${deg(u)}</span>`}).join('')}</div>`}
       const I=d=>`<svg viewBox="0 0 24 24">${d}</svg>`,IC={hum:I('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'),wind:I('<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/>'),rise:I('<path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 3v5M9 6l3-3 3 3"/>'),set:I('<path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 3v5M9 5l3 3 3-3"/>')};
       const foot=[wx.hum!=null?`<span>${IC.hum}${Math.round(wx.hum)}%</span>`:'',wx.wind!=null?`<span>${IC.wind}${Math.round(wx.wind)} ${esc(wx.wu||'')}</span>`:'',wx.rise?`<span>${IC.rise}${wxClock(wx.rise,w.h24)}</span>`:'',wx.set?`<span>${IC.set}${wxClock(wx.set,w.h24)}</span>`:''].filter(Boolean);
       if(foot.length)h+=`<div class="wx-foot">${foot.join('')}</div>`}
@@ -2588,14 +2645,14 @@ function wallRender(){if(!WALL.on)return;const w=W(),d=new Date(),col=wallColor(
   const chips=[];
   for(const[id,label]of wlines(w.sensors)){const s=stOf(id),a=s?s.attributes||{}:{};
     const v=s?(isNaN(+s.state)?s.state:(+s.state).toFixed(Math.abs(+s.state)<10&&+s.state%1?1:0))+(a.unit_of_measurement?' '+a.unit_of_measurement:''):'—';
-    chips.push(`<div class="wchip"><span>${esc(label||a.friendly_name||id)}</span><b>${esc(v)}</b></div>`)}
-  if(w.lights){const ls=doc.floors.flatMap(f=>f.devices).filter(x=>DEV[x.kind].domain==='light'),k=ls.filter(x=>ON.has(x.id)).length;chips.push(`<div class="wchip"><span class="em">💡</span><b>${k}</b><span>${k===1?'light on':'lights on'}</span></div>`)}
+    chips.push(`<div class="wchip"><span>${esc(TN(label||a.friendly_name||id))}</span><b>${esc(v)}</b></div>`)}
+  if(w.lights){const ls=doc.floors.flatMap(f=>f.devices).filter(x=>DEV[x.kind].domain==='light'),k=ls.filter(x=>ON.has(x.id)).length;chips.push(`<div class="wchip"><span class="em">💡</span><b>${k}</b><span>${T(k===1?'light on':'lights on')}</span></div>`)}
   if(chips.length)add(w.info,'info',`<div class="${cls}" style="--ws:${ics}px;display:flex;flex-direction:column;gap:6px">${chips.join('')}</div>`);
   const sc=wlines(w.scenes);
-  if(sc.length)add(w.scenesPos,'scenes',`<div class="wscenes" style="font-size:${scs}px">${sc.map(([id,label,em])=>{const s=stOf(id);return`<button class="wscene" data-scene="${esc(id)}">${em?`<span class="em">${esc(em)}</span>`:''}${esc(label||(s&&s.attributes.friendly_name)||id.split('.')[1].replace(/_/g,' '))}</button>`}).join('')}</div>`);
+  if(sc.length)add(w.scenesPos,'scenes',`<div class="wscenes" style="font-size:${scs}px">${sc.map(([id,label,em])=>{const s=stOf(id);return`<button class="wscene" data-scene="${esc(id)}">${em?`<span class="em">${esc(em)}</span>`:''}${esc(TN(label||(s&&s.attributes.friendly_name)||id.split('.')[1].replace(/_/g,' ')))}</button>`}).join('')}</div>`);
   const cm=ui.view==='rooms'&&RV().cams!==false?[]:wlines(w.cams);
   if(cm.length){const cw={s:200,m:290,l:420,xl:560}[w.camSize]||290,cc=cm.length>3&&w.camSize!=='l'&&w.camSize!=='xl'?2:1;
-    add(w.camPos,'cams',`<div class="wcams" style="--cw:${cw}px;--cc:${cc}">${cm.map(([id,label])=>{const s=stOf(id);return`<button class="wcam" data-campop="${esc(id)}"><img data-cam="${esc(id)}" alt="" hidden><i>${ha.on?(s?'Loading…':'Not found in HA'):'Camera picture appears when connected to HA'}</i><span>${esc(label||(s&&s.attributes.friendly_name)||id)}</span></button>`}).join('')}</div>`)}
+    add(w.camPos,'cams',`<div class="wcams" style="--cw:${cw}px;--cc:${cc}">${cm.map(([id,label])=>{const s=stOf(id);return`<button class="wcam" data-campop="${esc(id)}"><img data-cam="${esc(id)}" alt="" hidden><i>${ha.on?(s?T('Loading…'):T('Not found in HA')):T('Camera picture appears when connected to HA')}</i><span>${esc(TN(label||(s&&s.attributes.friendly_name)||id))}</span></button>`}).join('')}</div>`)}
   wallPatch(zones);
   if(!$('#saver').hidden){$('#saverTime').innerHTML=fmtTime(d,{...w,secs:false});$('#saverDate').textContent=w.date?fmtDate(d):''}}
 $('#wall').addEventListener('click',e=>{
@@ -2620,7 +2677,7 @@ function wallSpin(){cancelAnimationFrame(WALL.raf);if(!WALL.on||!V.ctl)return;co
   if(w.rotate==='off'||ui.view!=='3d')return;
   const loop=()=>{if(!WALL.on)return;const go=Date.now()>WALL.pause;V.ctl.autoRotate=go;V.ctl.autoRotateSpeed=w.rotate==='slow'?.25:.7;if(go)V.ctl.update();WALL.raf=requestAnimationFrame(loop)};loop()}
 async function wallWake(){if(!WALL.on||!W().wake||!navigator.wakeLock)return;try{WALL.wake=await navigator.wakeLock.request('screen')}catch(e){}}
-function wallApply(){const w=W();{const t=wallTheme();if(t)document.body.dataset.wt=t;else delete document.body.dataset.wt}ui.view=w.view;ui.v3all=w.all;ui.v3full=w.full;ui.preview=true;ui.sel=null;ui.tool='select';ui.draft=null;wallNight();wallBarButtons();
+function wallApply(){langApply();const w=W();{const t=wallTheme();if(t)document.body.dataset.wt=t;else delete document.body.dataset.wt}ui.view=w.view;ui.v3all=w.all;ui.v3full=w.full;ui.preview=true;ui.sel=null;ui.tool='select';ui.draft=null;wallNight();wallBarButtons();
   $('#wallBar').querySelector('[data-w=night]').classList.toggle('on',ui.night);
   renderAll();requestAnimationFrame(()=>{size3D();if(ui.view==='3d')render3DView(true);wallSpin()});wallRender();wallBar(w.buttons!=='never')}
 function setWall(on){if(on===WALL.on)return;if(!on&&wallLocked())return;WALL.on=on;try{localStorage.setItem(KEY+'-wall',on?'1':'0')}catch(e){}
@@ -2655,7 +2712,8 @@ for(const g of['gesturestart','gesturechange'])document.addEventListener(g,e=>{i
 $('#wallBtn').onclick=()=>setWall(true);
 $('#wallBar').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const a=b.dataset.w;wallBar(true);const w=doc.wall=W();
   if(a==='exit'){if(wallLocked())return;if(b.classList.contains('confirm')){setWall(false);return}
-    b.classList.add('confirm');b.textContent='✕ Tap again to exit';clearTimeout(WALL.exitT);WALL.exitT=setTimeout(()=>{b.classList.remove('confirm');b.textContent='✕ Exit'},3000);return}
+    b.classList.add('confirm');b.textContent='✕ '+T('Tap again to exit');clearTimeout(WALL.exitT);WALL.exitT=setTimeout(()=>{b.classList.remove('confirm');b.textContent='✕ '+T('Exit')},3000);return}
+  if(a==='lang'){langSet(isHe()?'en':'he');return}
   if(a==='set'){wallForm();$('#wallSet').showModal();return}
   if(a==='view'){w.view={'2d':'3d','3d':'rooms',rooms:'2d'}[ui.view]||'3d';save();wallApply();return}
   if(a==='v2d'||a==='v3d'||a==='vrooms'){w.view={v2d:'2d',v3d:'3d',vrooms:'rooms'}[a];save();wallApply();return}
