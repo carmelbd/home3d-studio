@@ -268,9 +268,9 @@ body.wall #stage,body.wall #stage *{touch-action:none}
 #devPop img{width:100%;border-radius:10px;background:#000}
 #wallSet .opts{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
 #wallSet textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,Menlo,monospace}
-.wscenes{display:flex;flex-wrap:wrap;gap:8px;max-width:min(560px,44vw)}
+.wscenes{display:flex;flex-wrap:wrap;gap:.5em;font-size:16px;max-width:min(560px,44vw)}
 .wz[data-pos=tr] .wscenes,.wz[data-pos=br] .wscenes{justify-content:flex-end}.wz[data-pos=tc] .wscenes,.wz[data-pos=bc] .wscenes{justify-content:center}
-.wscene{pointer-events:auto;display:flex;align-items:center;gap:8px;font-size:16px;padding:10px 16px;min-height:48px;border-radius:999px;color:var(--wc);background:color-mix(in srgb,var(--panel) 62%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);transition:transform .15s,background .3s}
+.wscene{pointer-events:auto;display:flex;align-items:center;gap:.5em;font-size:1em;padding:.62em 1em;min-height:3em;border-radius:999px;color:var(--wc);background:color-mix(in srgb,var(--panel) 62%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);transition:transform .15s,background .3s}
 .wscene .em{font-size:1.3em}.wscene:active{transform:scale(.95)}.wscene.hit{background:var(--accent);color:#fff;border-color:var(--accent)}
 .wcams{display:grid;grid-template-columns:repeat(var(--cc,1),var(--cw,240px));gap:10px}
 .wcam{pointer-events:auto;position:relative;padding:0;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;width:var(--cw,240px)}
@@ -2418,7 +2418,7 @@ $('#copyYaml').onclick=async()=>{const t=$('#yaml');try{await navigator.clipboar
 $('#mdiList').innerHTML=MDI.map(m=>`<option value="mdi:${m}">`).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY+'-3d')||'{}');ui.v3all=!!s.all;ui.v3full=!!s.full;ui.night=!!s.night;ui.explode=!!s.explode}catch(e){}
 /* ---------- wall display ---------- */
-const WALL_DEF={view:'3d',all:true,full:false,clock:'digital',pos:'tl',size:'l',date:true,h24:true,secs:false,color:'auto',card:true,
+const WALL_DEF={view:'3d',all:true,full:false,clock:'digital',pos:'tl',size:'l',wxSize:'same',scSize:'same',date:true,h24:true,secs:false,color:'auto',card:true,
   info:'tr',weather:'',weatherStyle:'forecast',weatherLook:'color',weatherPos:'tr',weatherSrc:'device',weatherTracker:'',sensors:'',lights:true,
   scenes:'',scenesPos:'bl',cams:'',camPos:'br',camSize:'m',camRefresh:5,
   buttons:'tap',labels:false,area:false,devices:true,control:true,
@@ -2523,9 +2523,9 @@ function wallPatch(zones){for(const z of document.querySelectorAll('#wall .wz'))
   want.forEach((x,i)=>{let c=z.querySelector(`:scope>[data-k="${x.k}"]`);if(!c){c=document.createElement('div');c.dataset.k=x.k}
     if(z.children[i]!==c)z.insertBefore(c,z.children[i]||null);
     if(c._h!==x.html){c._h=x.html;c.innerHTML=x.html;if(x.k==='cams')for(const img of c.querySelectorAll('img[data-cam]'))camLoad(img,img.dataset.cam)}})}}
-function wallRender(){if(!WALL.on)return;const w=W(),d=new Date(),col=wallColor(),fs={s:44,m:68,l:104,xl:150}[w.size]||104,cls=`wcard${w.card?' glass':''}`;
+function wallRender(){if(!WALL.on)return;const w=W(),d=new Date(),col=wallColor(),fs={xs:30,s:44,m:68,l:104,xl:150}[w.size]||104,cls=`wcard${w.card?' glass':''}`;
   $('#wall').style.setProperty('--wc',col);const zones={},add=(pos,k,html)=>{if(!pos||pos==='off'||!html)return;(zones[pos]=zones[pos]||[]).push({k,html})};
-  const cs=Math.max(15,Math.round(fs*.19));
+  const cs=Math.max(15,Math.round(fs*.19)),wxs=w.wxSize!=='same'&&{xs:10,s:12,m:15,l:20,xl:28}[w.wxSize]||cs,scs=w.scSize!=='same'&&{xs:11,s:13,m:16,l:20,xl:24}[w.scSize]||16,ics=w.scSize!=='same'?Math.round(scs*1.1):cs;
   if(w.clock!=='off'){let c;
     if(w.clock==='analog')c=`<div class="${cls}" style="text-align:center">${analog(d,fs*1.6,col)}${w.date?`<div class="wdate" style="font-size:${Math.max(14,fs*.2)}px">${esc(fmtDate(d))}</div>`:''}</div>`;
     else{const sz=w.clock==='minimal'?fs*.55:fs;c=`<div class="${cls}"><div class="wtime" style="font-size:${sz}px">${fmtTime(d,w)}</div>${w.date?`<div class="wdate" style="font-size:${Math.max(14,sz*.2)}px">${esc(fmtDate(d))}</div>`:''}</div>`}
@@ -2549,15 +2549,15 @@ function wallRender(){if(!WALL.on)return;const w=W(),d=new Date(),col=wallColor(
       const I=d=>`<svg viewBox="0 0 24 24">${d}</svg>`,IC={hum:I('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'),wind:I('<path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/>'),rise:I('<path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 3v5M9 6l3-3 3 3"/>'),set:I('<path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 3v5M9 5l3 3 3-3"/>')};
       const foot=[wx.hum!=null?`<span>${IC.hum}${Math.round(wx.hum)}%</span>`:'',wx.wind!=null?`<span>${IC.wind}${Math.round(wx.wind)} ${esc(wx.wu||'')}</span>`:'',wx.rise?`<span>${IC.rise}${wxClock(wx.rise,w.h24)}</span>`:'',wx.set?`<span>${IC.set}${wxClock(wx.set,w.h24)}</span>`:''].filter(Boolean);
       if(foot.length)h+=`<div class="wx-foot">${foot.join('')}</div>`}
-    add(w.weatherPos,'weather',`<div class="wx ${look}" style="font-size:${cs}px">${h}</div>`)}
+    add(w.weatherPos,'weather',`<div class="wx ${look}" style="font-size:${wxs}px">${h}</div>`)}
   const chips=[];
   for(const[id,label]of wlines(w.sensors)){const s=stOf(id),a=s?s.attributes||{}:{};
     const v=s?(isNaN(+s.state)?s.state:(+s.state).toFixed(Math.abs(+s.state)<10&&+s.state%1?1:0))+(a.unit_of_measurement?' '+a.unit_of_measurement:''):'—';
     chips.push(`<div class="wchip"><span>${esc(label||a.friendly_name||id)}</span><b>${esc(v)}</b></div>`)}
   if(w.lights){const ls=doc.floors.flatMap(f=>f.devices).filter(x=>DEV[x.kind].domain==='light'),k=ls.filter(x=>ON.has(x.id)).length;chips.push(`<div class="wchip"><span class="em">💡</span><b>${k}</b><span>${k===1?'light on':'lights on'}</span></div>`)}
-  if(chips.length)add(w.info,'info',`<div class="${cls}" style="--ws:${cs}px;display:flex;flex-direction:column;gap:6px">${chips.join('')}</div>`);
+  if(chips.length)add(w.info,'info',`<div class="${cls}" style="--ws:${ics}px;display:flex;flex-direction:column;gap:6px">${chips.join('')}</div>`);
   const sc=wlines(w.scenes);
-  if(sc.length)add(w.scenesPos,'scenes',`<div class="wscenes">${sc.map(([id,label,em])=>{const s=stOf(id);return`<button class="wscene" data-scene="${esc(id)}">${em?`<span class="em">${esc(em)}</span>`:''}${esc(label||(s&&s.attributes.friendly_name)||id.split('.')[1].replace(/_/g,' '))}</button>`}).join('')}</div>`);
+  if(sc.length)add(w.scenesPos,'scenes',`<div class="wscenes" style="font-size:${scs}px">${sc.map(([id,label,em])=>{const s=stOf(id);return`<button class="wscene" data-scene="${esc(id)}">${em?`<span class="em">${esc(em)}</span>`:''}${esc(label||(s&&s.attributes.friendly_name)||id.split('.')[1].replace(/_/g,' '))}</button>`}).join('')}</div>`);
   const cm=ui.view==='rooms'&&RV().cams!==false?[]:wlines(w.cams);
   if(cm.length){const cw={s:200,m:290,l:420,xl:560}[w.camSize]||290,cc=cm.length>3&&w.camSize!=='l'&&w.camSize!=='xl'?2:1;
     add(w.camPos,'cams',`<div class="wcams" style="--cw:${cw}px;--cc:${cc}">${cm.map(([id,label])=>{const s=stOf(id);return`<button class="wcam" data-campop="${esc(id)}"><img data-cam="${esc(id)}" alt="" hidden><i>${ha.on?(s?'Loading…':'Not found in HA'):'Camera picture appears when connected to HA'}</i><span>${esc(label||(s&&s.attributes.friendly_name)||id)}</span></button>`}).join('')}</div>`)}
@@ -2636,17 +2636,17 @@ const WS_FIELDS=[['quick'],['sec','🎨 Style'],['wtheme'],
   ['rotate','Slowly turn the house',[['off','No'],['slow','Slowly'],['medium','Faster']]],['night','Night look',[['auto','Automatic (after sunset)'],['on','Always'],['off','Never']]],
   ['labels','Room names',[[false,'Hide'],[true,'Show']]],['area','Room sizes (m²)',[[false,'Hide'],[true,'Show']]],['devices','Device buttons',[[true,'Show'],[false,'Hide']]],['control','Tapping a device',[[true,'Controls it'],[false,'Does nothing (view only)']]],
   ['sec','Clock'],['clock','Clock style',[['digital','Digital'],['analog','Analog'],['minimal','Small'],['off','No clock']]],['pos','Clock position',POS],
-  ['size','Size (clock & text)',[['s','Small'],['m','Medium'],['l','Large'],['xl','Huge']]],['h24','Format',[[true,'24-hour'],[false,'12-hour (AM/PM)']]],['secs','Seconds',[[false,'Hide'],[true,'Show']]],['date','Date',[[true,'Show'],[false,'Hide']]],
+  ['size','Clock size',[['xs','Tiny'],['s','Small'],['m','Medium'],['l','Large'],['xl','Huge']]],['h24','Format',[[true,'24-hour'],[false,'12-hour (AM/PM)']]],['secs','Seconds',[[false,'Hide'],[true,'Show']]],['date','Date',[[true,'Show'],[false,'Hide']]],
   ['color','Text colour','color'],['card','Background',[[true,'Frosted glass card'],[false,'None (text only)']]],
-  ['sec','Weather'],['weatherStyle','Weather',[['forecast','Now + next days'],['now','Now only'],['off','Hidden']]],['weatherPos','Weather position',POS],['weatherLook','Weather look',[['color','Colourful (changes with the weather)'],['glass','Like the clock card']]],['weatherSrc','Weather for',[['device','Where this tablet / phone is'],['home','Home (from Home Assistant)'],['tracker','A person or phone in Home Assistant'],['entity','A Home Assistant weather entity']]],['weatherTracker','Person or phone (for “A person or phone”)','ent','person.me'],['weather','Weather entity (for “weather entity”; empty = first one)','ent','weather.home'],
+  ['sec','Weather'],['weatherStyle','Weather',[['forecast','Now + next days'],['now','Now only'],['off','Hidden']]],['weatherPos','Weather position',POS],['wxSize','Weather size',[['same','Like the clock'],['xs','Tiny'],['s','Small'],['m','Medium'],['l','Large'],['xl','Huge']]],['weatherLook','Weather look',[['color','Colourful (changes with the weather)'],['glass','Like the clock card']]],['weatherSrc','Weather for',[['device','Where this tablet / phone is'],['home','Home (from Home Assistant)'],['tracker','A person or phone in Home Assistant'],['entity','A Home Assistant weather entity']]],['weatherTracker','Person or phone (for “A person or phone”)','ent','person.me'],['weather','Weather entity (for “weather entity”; empty = first one)','ent','weather.home'],
   ['sec','Info'],['info','Info position',POS],['lights','Lights-on counter',[[true,'Show'],[false,'Hide']]],['sensors','Values to show — one per line: entity | label','area','sensor.outside_temperature | Outside&#10;sensor.pool_temperature | Pool'],
-  ['sec','Scenes'],['scenesPos','Scene buttons position',POS],['scenes','Scene buttons — one per line: entity | label | emoji (scenes, scripts or buttons)','area','scene.movie_night | Movie | 🎬&#10;scene.good_night | Good night | 🌙&#10;script.pool_party | Pool party | 🏊','scenes'],
+  ['sec','Scenes'],['scenesPos','Scene buttons position',POS],['scSize','Scene buttons & info size',[['same','Like the clock'],['xs','Tiny'],['s','Small'],['m','Medium'],['l','Large'],['xl','Huge']]],['scenes','Scene buttons — one per line: entity | label | emoji (scenes, scripts or buttons)','area','scene.movie_night | Movie | 🎬&#10;scene.good_night | Good night | 🌙&#10;script.pool_party | Pool party | 🏊','scenes'],
   ['sec','Cameras'],['camPos','Cameras position',POS],['camSize','Camera size',[['s','Small'],['m','Medium'],['l','Large'],['xl','Huge']]],['camRefresh','Refresh picture every',[[2,'2 seconds'],[5,'5 seconds'],[10,'10 seconds'],[30,'30 seconds']]],
   ['cams','Cameras — one per line: entity | label (tap a camera to see it big)','area','camera.front_door | Front door&#10;camera.pool | Pool','cams'],
   ['sec','Buttons & screen'],['bar','Buttons on the bar (⚙ Settings and ✕ Exit are always there)','checks'],['roomsEdit'],['buttons','Buttons',[['tap','Show when I tap, then hide'],['never','Hidden (tap 3 times to show)'],['always','Always show']]],
   ['lock'],['saver','Screensaver',[[0,'Off'],[2,'After 2 min'],[5,'After 5 min'],[15,'After 15 min'],[30,'After 30 min']]],['saverStyle','Screensaver look',[['clock','Black with a clock'],['dim','Dim the house']]],['wake','Keep the screen on',[[true,'Yes (when the browser allows it)'],[false,'No']]]];
 function wallForm(){const w=W();$('#wsForm').innerHTML=WS_FIELDS.map(([k,l,c,ph,fill])=>{
-  if(k==='quick')return`<div class="wsq"><button data-wq="clean">🧹 House only — hide clock, weather & everything</button><button data-wq="all">✨ Show clock, weather & info</button></div>`;
+  if(k==='quick')return`<div class="wsq"><button data-wq="clean">🧹 House only — hide clock, weather & everything</button><button data-wq="all">✨ Show clock, weather & info</button><button data-wq="small">🔽 Make clock, weather & buttons smaller</button></div>`;
   if(k==='sec')return`<div class="seclbl">${l}</div>`;
   if(k==='wtheme'){const cur=(window.HOME3D_CONFIG||{}).wall_theme!=null?(window.HOME3D_CONFIG||{}).wall_theme:W().theme||'';return`<div class="wsth">${RV_THEMES.map(([v,t,g])=>`<button class="rvth${cur===v?' on':''}" data-wt="${v}"><i style="background:${g}"></i>${t}</button>`).join('')}</div>`}
   if(k==='lock')return`<label class="f" style="grid-column:1/-1"><span>🔒 Lock this screen on the wall display (only this device)</span><select data-wlock><option value="0"${wallLocked()?'':' selected'}>No — ✕ Exit is on the bar</option><option value="1"${wallLocked()?' selected':''}>Yes — hide ✕ Exit, always open here</option></select></label>`;
@@ -2656,9 +2656,10 @@ function wallForm(){const w=W();$('#wsForm').innerHTML=WS_FIELDS.map(([k,l,c,ph,
   if(c==='ent')return`<label class="f"><span>${l}</span><input data-ws="${k}" list="entList" value="${esc(w[k])}" placeholder="${ph||''}" spellcheck="false" autocomplete="off"></label>`;
   if(c==='area')return`<label class="f" style="grid-column:1/-1"><span>${l}</span><textarea data-ws="${k}" rows="3" placeholder="${ph}" spellcheck="false">${esc(w[k])}</textarea></label>`+(fill?`<div class="wsq"><button data-wq="${fill}">${fill==='scenes'?'＋ Add all my scenes & scripts from Home Assistant':'＋ Add all my cameras from Home Assistant'}</button></div>`:'');
   return`<label class="f"><span>${l}</span><select data-ws="${k}">${c.map(([v,t])=>`<option value="${v}"${String(w[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`}).join('')}
-$('#wsForm').addEventListener('click',e=>{const tb=e.target.closest('[data-wt]');if(tb){e.preventDefault();const w=doc.wall=W();w.theme=tb.dataset.wt;save();wallForm();wallApply();return}
+$('#wsForm').addEventListener('click',e=>{const tb=e.target.closest('.wsth [data-wt]');if(tb){e.preventDefault();const w=doc.wall=W();w.theme=tb.dataset.wt;save();wallForm();wallApply();return}
   const b=e.target.closest('[data-wq]');if(!b)return;e.preventDefault();const w=doc.wall=W(),q=b.dataset.wq;
   if(q==='rooms'){w.view='rooms';save();$('#wallSet').close();wallApply();ui.rvEdit=true;renderRooms();return}
+  if(q==='small')Object.assign(w,{size:'s',wxSize:'s',scSize:'s',camSize:w.camSize==='s'?'s':'m'});
   if(q==='clean')Object.assign(w,{clock:'off',weatherStyle:'off',info:'off',scenesPos:'off',camPos:'off',labels:false,area:false,buttons:'never'});
   else if(q==='all')Object.assign(w,{clock:w.clock==='off'?'digital':w.clock,pos:w.pos==='off'?'tl':w.pos,weatherStyle:w.weatherStyle==='off'?'forecast':w.weatherStyle,weatherPos:w.weatherPos==='off'?'tr':w.weatherPos,info:w.info==='off'?'tr':w.info,scenesPos:w.scenesPos==='off'?'bl':w.scenesPos,camPos:w.camPos==='off'?'br':w.camPos,buttons:w.buttons==='never'?'tap':w.buttons});
   else if(q==='scenes'||q==='cams'){if(!ha.on){flash('Connect to Home Assistant first');return}
