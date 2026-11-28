@@ -346,6 +346,44 @@ body.view #palette,body.view #props,body.view .ed{display:none!important}
   #palette,#props{border:0;border-top:1px solid var(--border)}
   .brand small{display:none}
 }
+
+/* ---- wall display styles (same looks as the Rooms dashboard) ---- */
+.wsky{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:0}body.wall[data-wt] .wsky{display:block}
+.wsky i{position:absolute;border-radius:50%;will-change:transform}
+body.wall[data-wt] #v3{z-index:1}
+@media (prefers-reduced-motion:reduce){.wsky i{animation:none!important}}
+body.wall[data-wt=aurora] #stage{--bg:#040912;--panel:rgba(12,22,38,.55);--panel2:rgba(255,255,255,.06);--border:rgba(140,255,215,.14);--text:#eafff7;--muted:#8db5ad;--accent:#3ef0b0;color-scheme:dark;background:radial-gradient(120% 80% at 50% 120%,#0b2a3a 0%,#040912 62%)}
+body.wall[data-wt=aurora] #stage .wsky i{filter:blur(50px);mix-blend-mode:screen}
+body.wall[data-wt=aurora] #stage .wsky i:nth-child(1){width:75%;height:55%;left:-12%;top:-22%;background:radial-gradient(closest-side,rgba(46,255,170,.6),transparent);animation:rvA1 19s ease-in-out infinite alternate}
+body.wall[data-wt=aurora] #stage .wsky i:nth-child(2){width:65%;height:50%;right:-15%;top:-12%;background:radial-gradient(closest-side,rgba(150,90,255,.5),transparent);animation:rvA2 23s ease-in-out infinite alternate}
+body.wall[data-wt=aurora] #stage .wsky i:nth-child(3){width:60%;height:38%;left:25%;top:6%;background:radial-gradient(closest-side,rgba(30,200,255,.38),transparent);animation:rvA3 27s ease-in-out infinite alternate}
+body.wall[data-wt=aurora] #stage .wsky i:nth-child(4){width:2px;height:2px;left:0;top:0;border-radius:0;box-shadow:12vw 8vh #fff,31vw 22vh rgba(255,255,255,.7),47vw 5vh #fff,63vw 18vh rgba(255,255,255,.6),82vw 9vh #fff,91vw 30vh rgba(255,255,255,.7),7vw 40vh rgba(255,255,255,.5),71vw 44vh rgba(255,255,255,.5),24vw 60vh rgba(255,255,255,.4),55vw 70vh rgba(255,255,255,.4),88vw 66vh rgba(255,255,255,.5),40vw 35vh rgba(255,255,255,.6)}
+body.wall[data-wt=apple] #stage{--bg:#f2f2f7;--panel:#fff;--panel2:#f2f2f7;--border:transparent;--text:#1c1c1e;--muted:#8e8e93;--accent:#007aff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;background:linear-gradient(170deg,#e3ecf7 0%,#f2f2f7 45%,#f7f1ea 100%)}
+:root[data-theme=dark] body.wall[data-wt=apple] #stage{--bg:#000;--panel:#1c1c1e;--panel2:#2c2c2e;--text:#f2f2f7;background:linear-gradient(170deg,#0d1420 0%,#000 50%,#120d0a 100%)}
+body.wall[data-wt=glass] #stage{--bg:#3b2a7a;--panel:rgba(255,255,255,.13);--panel2:rgba(255,255,255,.12);--border:rgba(255,255,255,.34);--text:#fff;--muted:rgba(255,255,255,.75);--accent:#fff;color-scheme:dark;background:linear-gradient(135deg,#ff7eb3 0%,#7a5cff 38%,#2bc0e4 72%,#f9d976 100%)}
+body.wall[data-wt=glass] #stage .wsky i{filter:blur(40px);opacity:.85}
+body.wall[data-wt=glass] #stage .wsky i:nth-child(1){width:46%;height:46%;left:-8%;top:8%;background:radial-gradient(closest-side,#ff4ecd,transparent);animation:rvG1 21s ease-in-out infinite alternate}
+body.wall[data-wt=glass] #stage .wsky i:nth-child(2){width:50%;height:50%;right:-10%;top:35%;background:radial-gradient(closest-side,#36e3ff,transparent);animation:rvG2 25s ease-in-out infinite alternate}
+body.wall[data-wt=glass] #stage .wsky i:nth-child(3){width:38%;height:38%;left:30%;bottom:-12%;background:radial-gradient(closest-side,#ffd24e,transparent);animation:rvG1 29s ease-in-out infinite alternate-reverse}
+body.wall[data-wt=midnight] #stage{--bg:#0a0a0c;--panel:#131316;--panel2:#1b1b1f;--border:rgba(212,175,55,.17);--text:#f3eee2;--muted:#9a937f;--accent:#d4af37;color-scheme:dark;
+  background:radial-gradient(90% 60% at 85% -10%,rgba(212,175,55,.14),transparent 60%),radial-gradient(70% 50% at 0% 110%,rgba(140,100,40,.12),transparent 70%),#0a0a0c}
+body.wall[data-wt=neon] #stage{--bg:#07060f;--panel:rgba(16,12,34,.88);--panel2:rgba(255,255,255,.04);--border:rgba(0,240,255,.26);--text:#ecebff;--muted:#8f8abb;--accent:#00f0ff;color-scheme:dark;
+  background:linear-gradient(rgba(0,240,255,.07) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,0,200,.06) 1px,transparent 1px) 0 0/44px 44px,radial-gradient(80% 60% at 50% 0%,#1d0b44,#07060f 70%)}
+body.wall[data-wt=nordic] #stage{--bg:#f3eee6;--panel:#fbf8f3;--panel2:#f1ebe1;--border:#e4dacb;--text:#3b3128;--muted:#8d7f6e;--accent:#b8643a;color-scheme:light;background:#f3eee6}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body.wall[data-wt=apple] #stage{--bg:#000;--panel:#1c1c1e;--panel2:#2c2c2e;--text:#f2f2f7;background:linear-gradient(170deg,#0d1420 0%,#000 50%,#120d0a 100%)}}
+body.wall[data-wt] #wall{--wc:var(--text)}
+body.wall[data-wt=aurora] .wtime{text-shadow:0 0 24px rgba(62,240,176,.55)}
+body.wall[data-wt=aurora] .wcard.glass,body.wall[data-wt=aurora] .wscene,body.wall[data-wt=aurora] .wbar{background:rgba(10,24,40,.5);border-color:rgba(140,255,215,.22);box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+body.wall[data-wt=apple] .wcard.glass,body.wall[data-wt=apple] .wscene,body.wall[data-wt=apple] .wbar{background:color-mix(in srgb,var(--panel) 78%,transparent);border-color:transparent;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+body.wall[data-wt=apple] .wtime{font-weight:300}
+body.wall[data-wt=glass] .wcard.glass,body.wall[data-wt=glass] .wscene,body.wall[data-wt=glass] .wbar{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 10px 34px rgba(30,10,80,.28)}
+body.wall[data-wt=glass] .wtime{text-shadow:0 2px 16px rgba(40,0,90,.35)}
+body.wall[data-wt=midnight] .wtime{font-family:"Didot","Bodoni 72",Georgia,serif;font-weight:400;color:#e8c766;letter-spacing:0}
+body.wall[data-wt=midnight] .wcard.glass,body.wall[data-wt=midnight] .wscene,body.wall[data-wt=midnight] .wbar{background:rgba(14,13,10,.62);border-color:rgba(212,175,55,.35)}
+body.wall[data-wt=neon] .wtime{color:#00f0ff;text-shadow:0 0 10px #00f0ff,0 0 30px rgba(0,240,255,.6)}
+body.wall[data-wt=neon] .wcard.glass,body.wall[data-wt=neon] .wscene,body.wall[data-wt=neon] .wbar{background:rgba(8,6,20,.6);border-color:rgba(0,240,255,.45);box-shadow:0 0 18px rgba(0,240,255,.18),inset 0 0 12px rgba(255,62,200,.08)}
+body.wall[data-wt=nordic] .wcard.glass,body.wall[data-wt=nordic] .wscene,body.wall[data-wt=nordic] .wbar{background:rgba(255,250,243,.78);border-color:rgba(160,120,90,.2);box-shadow:0 6px 22px rgba(120,80,50,.1)}
+.wsth{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
 </style>
 <style>#exportBtn,#wallBtn{display:none!important}</style>
 </head>
@@ -374,7 +412,7 @@ body.view #palette,body.view #props,body.view .ed{display:none!important}
 </header>
 <main>
   <aside id="palette"><div class="psearch"><input id="pq" type="search" placeholder="🔍 Search products…" autocomplete="off" spellcheck="false"></div><div id="pal"></div><p id="pnone" class="muted" hidden>Nothing matches. Try another word.</p></aside>
-  <section id="stage"><div id="hint"></div><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg><div class="zbar" id="zbar"><button data-z="out" title="Zoom out">−</button><button data-z="in" title="Zoom in">+</button><button data-z="fit" title="Show the whole floor">Fit</button></div>
+  <section id="stage"><div class="wsky"><i></i><i></i><i></i><i></i></div><div id="hint"></div><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg><div class="zbar" id="zbar"><button data-z="out" title="Zoom out">−</button><button data-z="in" title="Zoom in">+</button><button data-z="fit" title="Show the whole floor">Fit</button></div>
     <div id="v3" hidden><div id="v3err" hidden>The 3D engine could not load. Check your internet connection and reload the page.</div>
       <div class="v3bar" id="v3bar"><button data-v3="floor">This floor</button><button data-v3="all">Whole house</button><button data-v3="full">Full-height walls</button><button data-v3="explode">↕ Explode</button><button data-v3="night">🌙 Night</button><button data-v3="lights">💡 All lights</button><button data-v3="reset">Reset view</button><button id="hqBtn" title="HD: sharper textures, finer shadows and soft shading in corners. Heavier on slow devices.">✨ HD</button></div></div>
   <div id="rv" hidden></div>
@@ -2051,10 +2089,10 @@ function withBelow(root,fl,P){const below=belowOf(fl);if(!below)return;const gb=
 const V={};
 function ensure3D(){
   if(V.r)return true;if(!has3D())return false;
-  V.r=new THREE.WebGLRenderer({antialias:true});V.r.setPixelRatio(prOf());V.r.shadowMap.autoUpdate=false;V.r.shadowMap.enabled=true;V.r.shadowMap.type=THREE.PCFSoftShadowMap;realR(V.r);
+  V.r=new THREE.WebGLRenderer({antialias:true,alpha:true});V.r.setClearColor(0x000000,0);V.r.setPixelRatio(prOf());V.r.shadowMap.autoUpdate=false;V.r.shadowMap.enabled=true;V.r.shadowMap.type=THREE.PCFSoftShadowMap;realR(V.r);
   $('#v3').prepend(V.r.domElement);
   V.scene=new THREE.Scene();V.cam=new THREE.PerspectiveCamera(40,1,.1,500);
-  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',draw3D);V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true});V.ctl.addEventListener('end',()=>{V.moving=false;prLearn()});
+  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',draw3D);V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true;clearTimeout(V.prT);prSet(prMove())});V.ctl.addEventListener('end',()=>{V.moving=false;prLearn();clearTimeout(V.prT);V.prT=setTimeout(()=>{if(!V.moving){prSet(prOf());draw3D()}},180)});
   new ResizeObserver(size3D).observe($('#v3'));
   let down=null;const el=V.r.domElement;
   const pts=new Set();let multi=false;
@@ -2066,15 +2104,19 @@ function size3D(){if(!V.r)return;const b=$('#v3').getBoundingClientRect();if(!b.
 /* draw at most once per screen frame: touch moves can arrive 120 times a second, faster than a tablet can draw */
 function draw3D(){if(!V.r||!V.root||V.dq)return;V.dq=requestAnimationFrame(drawNow)}
 function drawNow(){V.dq=0;if(!V.r||!V.root)return;if(HQ&&fxOn())fxDraw();else V.r.render(V.scene,V.cam);if(V.moving&&V.mv){V.mv.push(performance.now());if(V.mv.length>240)V.mv.shift()}}
-/* resolution: HD 2x, normal 1.5x; a device that turns out too slow while you move the house steps itself down and remembers it */
-function prCap(){let v=null;try{v=localStorage.getItem('home3d-pr')}catch(e){}return v?+v:9}
-function prOf(){return Math.max(1,Math.min(devicePixelRatio,HQ?2:1.5,prCap()))}
-function prLearn(){const m=V.mv;V.mv=null;if(!m||m.length<12||!V.r)return;const d=[];for(let i=1;i<m.length;i++)d.push(m[i]-m[i-1]);d.sort((a,b)=>a-b);const med=d[d.length>>1],cur=V.r.getPixelRatio();
-  if(med>34&&cur>1){const nx=Math.max(1,Math.round(cur*.75*4)/4);try{localStorage.setItem('home3d-pr',String(nx))}catch(e){}V.r.setPixelRatio(prOf());size3D();draw3D()}}
+/* resolution: always full and sharp while the house is still. A device that turns out too slow while you move the house
+   draws lighter only during the move, then sharp again when you let go (remembered per device) */
+try{localStorage.removeItem('home3d-pr')}catch(e){}
+function prOf(){return Math.max(1,Math.min(devicePixelRatio,HQ?2:1.5))}
+function prSlow(){try{return localStorage.getItem('home3d-slow')==='1'}catch(e){return false}}
+function prMove(){return prSlow()?1:prOf()}
+function prSet(v){if(V.r&&Math.abs(V.r.getPixelRatio()-v)>.01){V.r.setPixelRatio(v);size3D()}}
+function prLearn(){const m=V.mv;V.mv=null;if(!m||m.length<12||!V.r||prSlow())return;const d=[];for(let i=1;i<m.length;i++)d.push(m[i]-m[i-1]);d.sort((a,b)=>a-b);
+  if(d[d.length>>1]>34&&V.r.getPixelRatio()>1){try{localStorage.setItem('home3d-slow','1')}catch(e){}}}
 function frame3D(box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),span=Math.max(s.x,s.z,4)+s.y*.6;
   V.cam.position.set(c.x,c.y+span*.95,c.z+span*1.2);V.ctl.target.copy(c);V.ctl.update()}
 /* fast path: when only on/off states or the selection changed, update the existing scene instead of rebuilding it */
-function sig3D(){return JSON.stringify([doc.floors,doc.look,ui.floor,ui.v3all,ui.v3full,ui.explode,ui.night,curP()===PAL.dark,doc.floors.map(f=>f.items.filter(i=>i.kind==='gate'||i.kind==='pool').map(i=>gateOpen(f,i,i.kind==='pool'?'pool_cover':'gate')))])}
+function sig3D(){return JSON.stringify([wallTheme(),doc.floors,doc.look,ui.floor,ui.v3all,ui.v3full,ui.explode,ui.night,curP()===PAL.dark,doc.floors.map(f=>f.items.filter(i=>i.kind==='gate'||i.kind==='pool').map(i=>gateOpen(f,i,i.kind==='pool'?'pool_cover':'gate')))])}
 function selHelper(){if(V.helper){V.scene.remove(V.helper);V.helper.geometry.dispose();V.helper=null}
   if(ui.sel){let found=null;V.root.traverse(x=>{if(x.userData.id===ui.sel&&!x.isSprite&&!found)found=x});if(found){V.helper=new THREE.BoxHelper(found,0x2f6fed);V.scene.add(V.helper)}}}
 /* lamps: a pool of point lights sized in steps of 4 for the lights that are on; switching inside a step needs no shader rebuild */
@@ -2091,7 +2133,7 @@ function render3DView(reset){
   const sig=sig3D();if(!reset&&V.root&&V.sig===sig)return live3D();V.sig=sig;
   const P=curP(),all=ui.v3all,full=ui.v3full;
   if(V.root){V.scene.remove(V.root);clearObj(V.root)}dropLights(V.scene,V.lights);if(V.helper){V.scene.remove(V.helper);V.helper.geometry.dispose();V.helper=null}
-  V.scene.background=new THREE.Color(ui.night?'#070a10':P.bg);
+  V.scene.background=wallTheme()?null:new THREE.Color(ui.night?'#070a10':P.bg);
   const idx=all?doc.floors.map((_,i)=>i):[ui.floor];
   V.root=new THREE.Group();
   let elev=0;idx.forEach((fi,j)=>{const g=buildFloor(doc.floors[fi],P,{full,labels:wallOn()?W().labels:true,area:wallOn()?W().area:true,devices:wallOn()?W().devices:true,sel:fi===ui.floor?ui.sel:null,fromAbove:!idx.includes(fi+1)});g.position.y=elev+(ui.explode?j*2.6:0);elev+=lvlOf(doc.floors[fi]);g.userData.floor=fi;V.root.add(g)});
@@ -2380,15 +2422,16 @@ const WALL_DEF={view:'3d',all:true,full:false,clock:'digital',pos:'tl',size:'l',
   info:'tr',weather:'',weatherStyle:'forecast',weatherLook:'color',weatherPos:'tr',weatherSrc:'device',weatherTracker:'',sensors:'',lights:true,
   scenes:'',scenesPos:'bl',cams:'',camPos:'br',camSize:'m',camRefresh:5,
   buttons:'tap',labels:false,area:false,devices:true,control:true,
-  rotate:'off',night:'auto',saver:0,saverStyle:'clock',wake:true,bar:['v2d','v3d','vrooms','all','night','lights','reset']};
+  rotate:'off',theme:'',night:'auto',saver:0,saverStyle:'clock',wake:true,bar:['v2d','v3d','vrooms','all','night','lights','reset']};
 const BAR_OPTS=[['v2d','2D'],['v3d','3D'],['vrooms','▦ Rooms'],['all','🏠 Whole house'],['night','🌙 Night'],['lights','💡 All lights'],['reset','⟲ Reset view']];
+function wallTheme(){if(!WALL.on)return '';const c=(window.HOME3D_CONFIG||{});const t=c.wall_theme!=null?c.wall_theme:W().theme;return RV_THEMES.some(x=>x[0]===t)?t:''}
 function wallLocked(){const c=(window.HOME3D_CONFIG||{});if(c.wall_lock!=null)return !!c.wall_lock;if(c.wall==='lock')return true;let v=WALL.lockMem;try{v=localStorage.getItem(KEY+'-wall-lock')??v}catch(e){}return v==='1'}
 function wallBarButtons(){const w=W(),on=Array.isArray(w.bar)?w.bar:WALL_DEF.bar;{const x=$('#wallBar [data-w=exit]');if(x)x.hidden=wallLocked()}for(const[k]of BAR_OPTS){const b=$(`#wallBar [data-w=${k}]`);if(b)b.hidden=!on.includes(k)}
   for(const[k,v]of[['v2d','2d'],['v3d','3d'],['vrooms','rooms']]){const b=$(`#wallBar [data-w=${k}]`);if(b)b.classList.toggle('on',ui.view===v)}}
 const W=()=>doc.wall=Object.assign({},WALL_DEF,doc.wall||{});
 const WALL={on:false,prev:null,pause:0,barT:null,taps:[],idle:Date.now(),wake:null,raf:0,tick:null};
 const wallOn=()=>WALL.on;
-function wallColor(){const w=W();return w.color==='auto'?(ui.night||curP()===PAL.dark?'#f2f5fa':'#1b2230'):w.color}
+function wallColor(){const w=W();return w.color==='auto'?wallTheme()?'var(--text)':(ui.night||curP()===PAL.dark?'#f2f5fa':'#1b2230'):w.color}
 function fmtTime(d,w){let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0'),ap='';if(!w.h24){ap=h<12?'AM':'PM';h=h%12||12}
   return`${w.h24?String(h).padStart(2,'0'):h}:${m}${w.secs?`<small>${String(d.getSeconds()).padStart(2,'0')}</small>`:''}${ap?`<small>${ap}</small>`:''}`}
 const fmtDate=d=>d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
@@ -2542,11 +2585,11 @@ function wallSpin(){cancelAnimationFrame(WALL.raf);if(!WALL.on||!V.ctl)return;co
   if(w.rotate==='off'||ui.view!=='3d')return;
   const loop=()=>{if(!WALL.on)return;const go=Date.now()>WALL.pause;V.ctl.autoRotate=go;V.ctl.autoRotateSpeed=w.rotate==='slow'?.25:.7;if(go)V.ctl.update();WALL.raf=requestAnimationFrame(loop)};loop()}
 async function wallWake(){if(!WALL.on||!W().wake||!navigator.wakeLock)return;try{WALL.wake=await navigator.wakeLock.request('screen')}catch(e){}}
-function wallApply(){const w=W();ui.view=w.view;ui.v3all=w.all;ui.v3full=w.full;ui.preview=true;ui.sel=null;ui.tool='select';ui.draft=null;wallNight();wallBarButtons();
+function wallApply(){const w=W();{const t=wallTheme();if(t)document.body.dataset.wt=t;else delete document.body.dataset.wt}ui.view=w.view;ui.v3all=w.all;ui.v3full=w.full;ui.preview=true;ui.sel=null;ui.tool='select';ui.draft=null;wallNight();wallBarButtons();
   $('#wallBar').querySelector('[data-w=night]').classList.toggle('on',ui.night);
   renderAll();requestAnimationFrame(()=>{size3D();if(ui.view==='3d')render3DView(true);wallSpin()});wallRender();wallBar(w.buttons!=='never')}
 function setWall(on){if(on===WALL.on)return;if(!on&&wallLocked())return;WALL.on=on;try{localStorage.setItem(KEY+'-wall',on?'1':'0')}catch(e){}
-  {const x=$('#wallBar [data-w=exit]');if(x){clearTimeout(WALL.exitT);x.classList.remove('confirm');x.textContent='✕ Exit'}}document.body.classList.toggle('wall',on);$('#wall').hidden=!on;$('#wallBar').hidden=!on;
+  {const x=$('#wallBar [data-w=exit]');if(x){clearTimeout(WALL.exitT);x.classList.remove('confirm');x.textContent='✕ Exit'}}document.body.classList.toggle('wall',on);if(!on)delete document.body.dataset.wt;$('#wall').hidden=!on;$('#wallBar').hidden=!on;
   if(on){WALL.prev={view:ui.view,all:ui.v3all,full:ui.v3full,night:ui.night,preview:ui.preview};WALL.idle=Date.now();
     WALL.view=isView();setViewMode(true,true);wallFrame(true);
     const el=document.documentElement,fs=el.requestFullscreen||el.webkitRequestFullscreen;if(fs&&!document.fullscreenElement)try{const r=fs.call(el);if(r&&r.catch)r.catch(()=>{})}catch(e){}
@@ -2588,7 +2631,7 @@ $('#wallBar').addEventListener('click',e=>{const b=e.target.closest('[data-w]');
     if(ha.on){haLights(ls,!anyOn);refreshViews();wallRender()}
     else{for(const d of ls)anyOn?ON.delete(d.id):ON.add(d.id);refreshViews();wallRender()}}});
 const POS=[['tl','Top left'],['tc','Top centre'],['tr','Top right'],['bl','Bottom left'],['bc','Bottom centre'],['br','Bottom right'],['off','Hidden']];
-const WS_FIELDS=[['quick'],
+const WS_FIELDS=[['quick'],['sec','🎨 Style'],['wtheme'],
   ['sec','The house'],['view','View',[['3d','3D'],['2d','2D plan'],['rooms','Rooms dashboard']]],['all','Show',[[true,'Whole house'],[false,'One floor']]],['full','Walls',[[false,'Cut-away (see inside)'],[true,'Full height']]],
   ['rotate','Slowly turn the house',[['off','No'],['slow','Slowly'],['medium','Faster']]],['night','Night look',[['auto','Automatic (after sunset)'],['on','Always'],['off','Never']]],
   ['labels','Room names',[[false,'Hide'],[true,'Show']]],['area','Room sizes (m²)',[[false,'Hide'],[true,'Show']]],['devices','Device buttons',[[true,'Show'],[false,'Hide']]],['control','Tapping a device',[[true,'Controls it'],[false,'Does nothing (view only)']]],
@@ -2605,6 +2648,7 @@ const WS_FIELDS=[['quick'],
 function wallForm(){const w=W();$('#wsForm').innerHTML=WS_FIELDS.map(([k,l,c,ph,fill])=>{
   if(k==='quick')return`<div class="wsq"><button data-wq="clean">🧹 House only — hide clock, weather & everything</button><button data-wq="all">✨ Show clock, weather & info</button></div>`;
   if(k==='sec')return`<div class="seclbl">${l}</div>`;
+  if(k==='wtheme'){const cur=(window.HOME3D_CONFIG||{}).wall_theme!=null?(window.HOME3D_CONFIG||{}).wall_theme:W().theme||'';return`<div class="wsth">${RV_THEMES.map(([v,t,g])=>`<button class="rvth${cur===v?' on':''}" data-wt="${v}"><i style="background:${g}"></i>${t}</button>`).join('')}</div>`}
   if(k==='lock')return`<label class="f" style="grid-column:1/-1"><span>🔒 Lock this screen on the wall display (only this device)</span><select data-wlock><option value="0"${wallLocked()?'':' selected'}>No — ✕ Exit is on the bar</option><option value="1"${wallLocked()?' selected':''}>Yes — hide ✕ Exit, always open here</option></select></label>`;
   if(k==='roomsEdit')return`<div class="wsq"><button data-wq="rooms">✏️ Choose rooms & devices on the Rooms dashboard</button></div>`;
   if(c==='checks'){const on=Array.isArray(w.bar)?w.bar:WALL_DEF.bar;return`<div class="f" style="grid-column:1/-1"><span>${l}</span><div class="wsck">${BAR_OPTS.map(([v,t])=>`<label><input type="checkbox" data-wsb="${v}"${on.includes(v)?' checked':''}> ${t}</label>`).join('')}</div></div>`}
@@ -2612,7 +2656,8 @@ function wallForm(){const w=W();$('#wsForm').innerHTML=WS_FIELDS.map(([k,l,c,ph,
   if(c==='ent')return`<label class="f"><span>${l}</span><input data-ws="${k}" list="entList" value="${esc(w[k])}" placeholder="${ph||''}" spellcheck="false" autocomplete="off"></label>`;
   if(c==='area')return`<label class="f" style="grid-column:1/-1"><span>${l}</span><textarea data-ws="${k}" rows="3" placeholder="${ph}" spellcheck="false">${esc(w[k])}</textarea></label>`+(fill?`<div class="wsq"><button data-wq="${fill}">${fill==='scenes'?'＋ Add all my scenes & scripts from Home Assistant':'＋ Add all my cameras from Home Assistant'}</button></div>`:'');
   return`<label class="f"><span>${l}</span><select data-ws="${k}">${c.map(([v,t])=>`<option value="${v}"${String(w[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`}).join('')}
-$('#wsForm').addEventListener('click',e=>{const b=e.target.closest('[data-wq]');if(!b)return;e.preventDefault();const w=doc.wall=W(),q=b.dataset.wq;
+$('#wsForm').addEventListener('click',e=>{const tb=e.target.closest('[data-wt]');if(tb){e.preventDefault();const w=doc.wall=W();w.theme=tb.dataset.wt;save();wallForm();wallApply();return}
+  const b=e.target.closest('[data-wq]');if(!b)return;e.preventDefault();const w=doc.wall=W(),q=b.dataset.wq;
   if(q==='rooms'){w.view='rooms';save();$('#wallSet').close();wallApply();ui.rvEdit=true;renderRooms();return}
   if(q==='clean')Object.assign(w,{clock:'off',weatherStyle:'off',info:'off',scenesPos:'off',camPos:'off',labels:false,area:false,buttons:'never'});
   else if(q==='all')Object.assign(w,{clock:w.clock==='off'?'digital':w.clock,pos:w.pos==='off'?'tl':w.pos,weatherStyle:w.weatherStyle==='off'?'forecast':w.weatherStyle,weatherPos:w.weatherPos==='off'?'tr':w.weatherPos,info:w.info==='off'?'tr':w.info,scenesPos:w.scenesPos==='off'?'bl':w.scenesPos,camPos:w.camPos==='off'?'br':w.camPos,buttons:w.buttons==='never'?'tap':w.buttons});
