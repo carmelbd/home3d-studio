@@ -372,6 +372,9 @@ body.wall[data-wt=neon] #stage{--bg:#07060f;--panel:rgba(16,12,34,.88);--panel2:
 body.wall[data-wt=nordic] #stage{--bg:#f3eee6;--panel:#fbf8f3;--panel2:#f1ebe1;--border:#e4dacb;--text:#3b3128;--muted:#8d7f6e;--accent:#b8643a;color-scheme:light;background:#f3eee6}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) body.wall[data-wt=apple] #stage{--bg:#000;--panel:#1c1c1e;--panel2:#2c2c2e;--text:#f2f2f7;background:linear-gradient(170deg,#0d1420 0%,#000 50%,#120d0a 100%)}}
 body.wall[data-wt] #wall{--wc:var(--text)}
+body.wall[data-wt] #stage{color:var(--text)}
+body.wall[data-wt] .wbar button{color:var(--text)}
+body.wall[data-wt] .wbar button.on{color:var(--accent)}
 body.wall[data-wt=aurora] .wtime{text-shadow:0 0 24px rgba(62,240,176,.55)}
 body.wall[data-wt=aurora] .wcard.glass,body.wall[data-wt=aurora] .wscene,body.wall[data-wt=aurora] .wbar{background:rgba(10,24,40,.5);border-color:rgba(140,255,215,.22);box-shadow:0 8px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
 body.wall[data-wt=apple] .wcard.glass,body.wall[data-wt=apple] .wscene,body.wall[data-wt=apple] .wbar{background:color-mix(in srgb,var(--panel) 78%,transparent);border-color:transparent;border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
@@ -2398,9 +2401,18 @@ const HEW={'living room':['סלון'],'dining room':['פינת אוכל'],'dinin
   'door / window sensor':['חיישן דלת/חלון'],'water leak sensor':['חיישן הצפה'],'game console':['קונסולת משחק'],'scene button':['כפתור סצנה'],'shutter / blinds':['תריס'],'led strip light':['פס לד']};
 function dashLang(){let v=null;try{v=localStorage.getItem('home3d-lang')}catch(e){}if(v==='he'||v==='en')return v;const c=(window.HOME3D_CONFIG||{}).language;if(c==='he'||c==='en')return c;return doc.rooms&&doc.rooms.lang==='he'?'he':'en'}
 const isHe=()=>dashLang()==='he';
+function langPicked(){let v=null;try{v=localStorage.getItem('home3d-lang')}catch(e){}const c=(window.HOME3D_CONFIG||{}).language;return v==='he'||v==='en'||c==='he'||c==='en'}
+/* the same word list read backwards: Hebrew word (plain or joined form) -> English */
+const HEW_EN=(()=>{const m={};for(const[en,[a,c]]of Object.entries(HEW)){for(const h of[a,c])if(h&&!m[h])m[h]=en}
+  Object.assign(m,{'משני':'second','חדר':'room','תאורה':'light','אור':'light','מנורה':'lamp','שקע':'plug','דוד':'boiler','מזגן':'AC','טלוויזיה':'TV','רמקול':'speaker','מצלמה':'camera','תריס':'shutter','וילון':'curtain','מסדרון':'hallway','סלון':'living room','מטבח':'kitchen','מקלחת':'shower','ראשי':'main','כניסה':'entrance','מרפסת':'balcony','מחסן':'storage','גינה':'garden','חצר':'yard','חניה':'parking','משרד':'office','אמבטיה':'bathroom','שירותים':'toilet','ילדים':'kids','הורים':'master','אורחים':'guest','שינה':'bedroom','חדר שינה':'bedroom','חדר רחצה':'bathroom','ממ"ד':'safe room','ממד':'safe room','פינת אוכל':'dining room','קומה':'floor','גג':'roof','בריכה':'pool','קיר':'wall','תקרה':'ceiling','לד':'LED','פס לד':'LED strip','ספוטים':'spots','נברשת':'chandelier','מאוורר':'fan','חיישן':'sensor','מנעול':'lock','דלת':'door','חלון':'window','שער':'gate'});return m})();
+const EN_CASE={tv:'TV',ac:'AC',led:'LED','led strip':'LED strip',wc:'WC'};
+function TNen(raw){const pm=raw.match(/^([^֐-׿A-Za-z]*)(.*?)([^֐-׿A-Za-z0-9]*)$/),pre=pm[1],suf=pm[3],nm=pm[2].match(/^(.*?)(\s+\d+)?$/),num=(nm[2]||'')+suf;
+  const ws=nm[1].trim().split(/\s+/),parts=[];if(!ws[0])return raw;
+  for(let i=0;i<ws.length;){let hit=0;for(let j=ws.length;j>i;j--){const k=ws.slice(i,j).join(' ');if(HEW_EN[k]){hit=j;parts.push(HEW_EN[k]);break}if(j===i+1&&/^[הו]/.test(k)&&HEW_EN[k.slice(1)]){hit=j;parts.push(HEW_EN[k.slice(1)]);break}}if(!hit)return raw;i=hit}
+  const en=parts.reverse().map(w=>EN_CASE[w]||w).join(' ');return pre+en.charAt(0).toUpperCase()+en.slice(1)+num}
 const T=s=>isHe()?(HE[s]??s):s;
 /* translate a name: whole phrase, or every word known (then put in Hebrew order); anything unknown stays as written */
-function TN(name){if(!isHe()||!name)return name;const raw=String(name).trim();if(/[֐-׿]/.test(raw))return raw;
+function TN(name){if(!name)return name;if(!isHe()){const r=String(name).trim();return langPicked()&&/[֐-׿]/.test(r)?TNen(r):name}const raw=String(name).trim();if(/[֐-׿]/.test(raw))return raw;
   {const hm=raw.match(/^(.+?)['’]s\s+(home|house|apartment)$/i);if(hm)return'הבית של '+hm[1];if(/^my (home|house)$/i.test(raw))return'הבית שלי'}
   const pm=raw.match(/^(.*?)(\s*\([^)]*\))?$/),core=pm[1].replace(/['’]s\b/gi,'').replace(/['’]/g,''),em=core.match(/^([^A-Za-z]*)(.*?)([^A-Za-z0-9]*)$/),pre=em[1],suf=em[3]+(pm[2]||''),m=em[2].match(/^(.*?)(\s+\d+)?$/),base=m[1],num=(m[2]||'')+suf,low=base.toLowerCase().replace(/\s+/g,' ');
   if(!low)return raw;if(HEW[low])return pre+HEW[low][0]+num;const ws=low.split(' '),parts=[];
