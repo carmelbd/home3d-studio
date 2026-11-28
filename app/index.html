@@ -704,6 +704,35 @@ const FURN={
   toilet:{label:'Toilet',group:'wet',w:.45,h:.7,draw:(w,h,P)=>R(w*.08,0,w*.84,h*.28,P,{rx:.04})+E(w/2,h*.63,w*.42,h*.35,P),d3:(b,w,d)=>{b.box(w*.08,0,w*.84,d*.28,0,.78,C3.white);b.cyl(w/2,d*.6,w*.4,0,.42,C3.white)}},
   shower:{label:'Shower',group:'wet',w:.9,h:.9,draw:(w,h,P)=>R(0,0,w,h,P,{fill:P.fur2})+L(0,0,w,h,P)+L(w,0,0,h,P)+C(w/2,h/2,.06,P),d3:(b,w,d,H)=>{b.box(0,0,w,d,0,.05,C3.white);const gh=Math.min(2,Math.max(H,1.2));b.box(0,d-.02,w,.02,.05,gh,C3.glass,{opacity:.3,rough:.1});b.box(w-.02,0,.02,d,.05,gh,C3.glass,{opacity:.3,rough:.1});b.cyl(w/2,.12,.1,gh-.05,.02,C3.steel)}},
   bathtub:{label:'Bathtub',group:'wet',w:.75,h:1.7,draw:(w,h,P)=>R(0,0,w,h,P,{rx:.08})+R(.07,.07,w-.14,h-.14,P,{rx:Math.min(w,h)*.3,fill:P.fur2})+C(w/2,.3,.04,P),d3:(b,w,d)=>{b.box(0,0,w,d,0,.55,C3.white);b.box(.07,.07,w-.14,d-.14,.5,.06,C3.water)}},
+  bathtub_wall:{label:'Bathtub wall to wall',group:'wet',fit:true,kw:'bath tub built in alcove wall to wall bathroom niche tiled',w:1.7,h:.75,
+    opts:[O.color('#e9e4dc','Front tiles','apron'),O.sel('tap','Tap & shower on',[['left','Left'],['right','Right']],'left'),O.sel('screen','Screen',[['glass','Glass panel'],['curtain','Shower curtain'],['none','None']],'glass'),O.sel('glass','Glass',[['clear','Clear'],['frosted','Frosted'],['smoky','Smoky']],'clear'),O.color('#7fb3c9','Curtain color','curtain')],
+    draw:(w,h,P,o)=>{const tx=o.tap==='right'?w-.25:.25;let s=R(0,0,w,h,P,{fill:P.fur2})+R(.1,.08,w-.2,h-.18,P,{rx:Math.min(w,h)*.22})+C(o.tap==='right'?w-.32:.32,h*.45,.035,P)+C(tx,.05,.04,P,{fill:P.furS});
+      if(o.screen==='glass')s+=L(o.tap==='right'?w-.8:0,h-.05,o.tap==='right'?w:.8,h-.05,P,{stroke:P.glassS,sw:.035});else if(o.screen==='curtain')s+=L(0,h-.03,w*.55,h-.03,P,{stroke:o.curtain,sw:.045,dash:'0.05 0.03'});return s},
+    d3:(b,w,d,H,o)=>{const W='#fbfbfa',gh=Math.min(2,Math.max(H,1.2)),R_=o.tap==='right',tx=R_?w-.25:.25;
+      b.box(.1,.08,w-.2,d-.18,0,.36,W,{rough:.25});b.box(.1,.08,w-.2,d-.18,.36,.05,C3.water,{rough:.08});
+      b.box(0,0,w,.08,0,.58,W,{rough:.25});b.box(0,.08,.1,d-.18,0,.58,W,{rough:.25});b.box(w-.1,.08,.1,d-.18,0,.58,W,{rough:.25});
+      b.box(0,d-.1,w,.1,0,.555,o.apron,{rough:.55});b.box(0,d-.1,w,.1,.555,.025,W,{rough:.25});
+      b.cyl(R_?w-.32:.32,d*.45,.035,.41,.004,'#8a9097');
+      b.box(tx-.015,.01,.03,.03,.58,.08,CH_,CHROME);b.box(tx-.015,.01,.03,.14,.64,.03,CH_,CHROME);
+      b.box(tx-.012,.005,.024,.024,.9,gh-.85,CH_,CHROME);b.box(tx-.012,.005,.024,.18,gh+.03,.024,CH_,CHROME);b.cyl(tx,.18,.09,gh,.02,CH_,CHROME);b.box(tx-.07,.01,.14,.05,1.0,.07,CH_,CHROME);
+      if(o.screen==='glass'){const x0=R_?w-.8:0;b.glass(x0,d-.06,.8,.012,.58,Math.max(.6,gh-.5),o.glass);b.box(x0,d-.066,.8,.024,.575,.02,CH_,CHROME);b.box(R_?w-.02:0,d-.066,.02,.024,.58,Math.max(.6,gh-.5),CH_,CHROME)}
+      else if(o.screen==='curtain'){b.box(0,d-.04,w,.02,gh+.02,.02,CH_,CHROME);for(let x=0;x<w*.55;x+=.06)b.box(R_?w-x-.06:x,d-.06+(Math.round(x/.06)%2)*.02,.06,.015,.7,gh-.68,o.curtain)}}},
+  laundry_basket:{label:'Laundry basket',group:'wet',kw:'hamper laundry basket clothes dirty wicker',w:.45,h:.35,
+    opts:[O.sel('style','Type',[['wicker','Woven wicker'],['fabric','Fabric'],['plastic','Plastic']],'wicker'),O.color('#c9a273','Color'),O.sel('shape','Shape',[['box','Square'],['round','Round']],'box'),O.sel('lid','Lid',[['no','Open, clothes inside'],['yes','With lid']],'no')],
+    draw:(w,h,P,o)=>{const sh=o.shape==='round'?E(w/2,h/2,w/2,h/2,P,{fill:o.color}):R(0,0,w,h,P,{rx:.04,fill:o.color});return sh+(o.lid==='yes'?R(w*.35,h*.42,w*.3,h*.16,P,{rx:.02,fill:P.fur2}):E(w/2,h/2,w*.3,h*.28,P,{fill:P.fur2}))},
+    d3:(b,w,d,H,o)=>{const ht=.56,c=o.style==='plastic'&&o.color==='#c9a273'?'#f1f2f4':o.color,rough=o.style==='plastic'?.35:.95,rd=o.shape==='round',r=Math.min(w,d)/2,t=.018,fill=o.lid==='yes'?ht:ht-.14,band=o.style==='wicker'?'#a07a4e':c;
+      /* solid lower part, then thin walls so the top is open */
+      if(rd){b.cyl(w/2,d/2,r,0,fill,c,{rough});if(fill<ht){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,ht-fill,28,1,true),new THREE.MeshStandardMaterial({color:c,roughness:rough,side:THREE.DoubleSide}));m.userData.own=true;m.castShadow=m.receiveShadow=true;b.add(m,w/2,d/2,fill+(ht-fill)/2)}}
+      else{b.box(0,0,w,d,0,fill,c,{rough});if(fill<ht){b.box(0,0,w,t,fill,ht-fill,c,{rough});b.box(0,d-t,w,t,fill,ht-fill,c,{rough});b.box(0,t,t,d-2*t,fill,ht-fill,c,{rough});b.box(w-t,t,t,d-2*t,fill,ht-fill,c,{rough})}}
+      if(o.style==='wicker'){for(let y=.06;y<ht-.03;y+=.075){if(rd)b.cyl(w/2,d/2,r+.005,y,.02,band,{rough:1});else{b.box(-.005,-.005,w+.01,.012,y,.02,band,{rough:1});b.box(-.005,d-.007,w+.01,.012,y,.02,band,{rough:1});b.box(-.005,0,.012,d,y,.02,band,{rough:1});b.box(w-.007,0,.012,d,y,.02,band,{rough:1})}}}
+      else if(o.style==='plastic'){for(let x=.07;x<w-.05;x+=.07)b.box(x,-.004,.025,.008,.12,ht-.22,'#cfd3d8')}
+      if(rd){if(o.lid==='yes')b.cyl(w/2,d/2,r+.012,ht-.03,.03,band,{rough})}else{b.box(-.01,-.01,w+.02,.02,ht-.03,.03,band,{rough});b.box(-.01,d-.01,w+.02,.02,ht-.03,.03,band,{rough});b.box(-.01,0,.02,d,ht-.03,.03,band,{rough});b.box(w-.01,0,.02,d,ht-.03,.03,band,{rough})}
+      b.box(-.02,d/2-.05,.02,.1,ht-.13,.03,'#6f5440');b.box(w,d/2-.05,.02,.1,ht-.13,.03,'#6f5440');
+      if(o.lid==='yes'){if(rd)b.cyl(w/2,d/2,r+.015,ht,.03,c,{rough});else b.box(-.015,-.015,w+.03,d+.03,ht,.03,c,{rough});b.box(w/2-.06,d/2-.015,.12,.03,ht+.03,.025,'#6f5440')}
+      else{/* soft folded clothes, one hanging over the edge */
+        const cl=[[.32,.38,'#5b7fb5',.11],[.64,.5,'#ece6da',.1],[.46,.7,'#c0504d',.09],[.7,.25,'#3d4a5c',.08]];
+        for(const[fx,fz,col,rr]of cl){const m=b.sph(w*fx,d*fz,fill+.06,Math.min(rr,r*.55),col,{rough:1});m.scale.set(1.35,.5,1.1);m.rotation.y=fx*4}
+        b.box(w*.55,-.012,.09,.014,ht-.18,.2,'#5b7fb5',{rough:1});b.box(w*.55,-.012,.09,.05,ht-.005,.014,'#5b7fb5',{rough:1})}}},
   washer:{label:'Washer / dryer',group:'wet',w:.6,h:.6,draw:(w,h,P)=>{const m=Math.min(w,h);return R(0,0,w,h,P,{rx:.04})+C(w/2,h/2+.03,m*.32,P,{fill:P.fur2})+C(w/2,h/2+.03,m*.18,P)},d3:(b,w,d)=>{b.box(0,0,w,d,0,.85,C3.white);const m=b.cyl(w/2,d,Math.min(w,d)*.3,0,.02,'#9aa3ad');m.rotation.x=Math.PI/2;m.position.y=.42}},
 
   shell_bed:{label:'Round shell daybed',group:'out',w:1.9,h:1.9,opts:[O.color('#f1ede4','Cushion'),O.color('#b08d63','Shell','shell')],
@@ -1723,7 +1752,7 @@ function renderProps(){
     h+=`<div class="row2">${num('x','X (m)',it.x,.05)}${num('y','Y (m)',it.y,.05)}${num('w',it.kind==='wall'?'Length (m)':'Width (m)',it.w,.05)}${num('h',it.kind==='wall'?'Thickness (m)':'Depth (m)',it.h,.05)}</div>`+
       sel('data-f="rot"','Rotation',[0,90,180,270].map(a=>[a,a+'°']),(it.rot||0)%360)+
       (isWallItem(it)?'':`<div class="card"><h4>Height</h4><div class="row2">${num('z','Above floor (m)',it.z||0,.05)}<label class="f"><span>Move</span><span class="btns" style="margin:0;flex-wrap:nowrap"><button data-act="zup" title="Up 10 cm (Page Up)">▲</button><button data-act="zdown" title="Down 10 cm (Page Down)">▼</button></span></label></div><div class="btns" style="margin:0"><button data-act="zsurf">⤓ Put on the furniture below</button><button data-act="zfloor">On the floor</button></div></div>`)+
-      `<div class="btns"><button data-act="rot">⟳ Rotate 90°</button>${f.wall==='swing'?'<button data-act="flipx">⇋ Hinge side</button><button data-act="swing">⇅ Opens other way</button>':'<button data-act="flipx">⇋ Mirror</button>'}<button data-act="dup">Duplicate</button><button data-act="del" class="danger">Delete</button></div>`+
+      `<div class="btns">${f.fit?'<button data-act="fit" class="primary">↔ Fit wall to wall</button>':''}<button data-act="rot">⟳ Rotate 90°</button>${f.wall==='swing'?'<button data-act="flipx">⇋ Hinge side</button><button data-act="swing">⇅ Opens other way</button>':'<button data-act="flipx">⇋ Mirror</button>'}<button data-act="dup">Duplicate</button><button data-act="del" class="danger">Delete</button></div>`+
       (it.kind.startsWith('stairs')?(()=>{const dn=o.dir==='down',so={...o,_lvl:stairLvl(fl,it)},k=stairSteps(so),rise=stairRise(so),u=it.kind==='stairs_u',ld=Math.min(1.1,it.h*.35),tread=u?(it.h-ld)/Math.ceil(k/2):it.h/k,need=u?Math.ceil(k/2)*.25+ld:k*.25;return`<div class="stat"><span>${k} steps · ${Math.round(rise/k*100)} cm each</span><b>${rise.toFixed(2)} m ${dn?'down':'up'}</b></div>`+(dn&&floorIdx(fl)===0?`<p class="warn">There is no floor below yet. Add one with ＋ Floor below / basement so the stairs have somewhere to land.</p>`:'')+(rise/k>.21?`<p class="warn">Each step is ${Math.round(rise/k*100)} cm high, which is steep. Choose more steps (about ${Math.round(rise/.175)}) for a comfortable stair.</p>`:rise/k<.13?`<p class="warn">Each step is only ${Math.round(rise/k*100)} cm high. Fewer steps (about ${Math.round(rise/.175)}) would feel more natural.</p>`:'')+(tread<.22?`<p class="warn">Each step is only ${Math.round(tread*100)} cm deep to stand on. Make the stairs at least ${need.toFixed(1)} m long (Depth), or choose fewer steps.</p>`:'')+`<p class="tip">${dn?'The stairs start here and go down through this floor to the floor below, landing exactly on it. ':'The top step lands exactly at the level of the floor above (set by this floor\'s ceiling height). '}${dn?(o.hole==='no'?'':'This floor gets a matching opening with a glass railing automatically.'):o.hole==='no'?'On the upper floor, tick “Open to the floor below” on the room above the stairs.':'The floor above gets a matching opening with a glass railing automatically.'}</p>`})():'')+
       (isWallItem(it)?`<p class="tip">Place it on a wall line and the wall opens up for it in 3D. Use <b>Hinge side</b> and <b>Opens other way</b> to set which way it swings.</p>`:'');
   }else{
@@ -1766,6 +1795,9 @@ function addDevice(kind){const c=placeCenter(),k=DEV[kind];mutate(()=>{const roo
 function delSel(){const s=ui.sel&&findObj(ui.sel);if(!s)return;mutate(()=>{const fl=cur();fl[s.t]=fl[s.t].filter(o=>o.id!==ui.sel);ui.sel=null})}
 function dupSel(){const s=ui.sel&&findObj(ui.sel);if(!s)return;mutate(()=>{const c={...JSON.parse(JSON.stringify(s.o)),id:uid()};if(s.t==='rooms'){c.x+=.5;c.y+=.5;c.name+=' 2';delete c.link}else{c.x+=.4;c.y+=.4}cur()[s.t].push(c);ui.sel=c.id})}
 function swingFlip(it){const f=FURN[it.kind],ly=f.wall==='swing'?0:it.h/2,a=xf(it,it.w/2,ly);it.rot=((it.rot||0)+180)%360;it.fx=!it.fx;const b=xf(it,it.w/2,ly);it.x=n(it.x+a.x-b.x);it.y=n(it.y+a.y-b.y)}
+/* stretch an item (a built-in bathtub) between the two walls of the room it stands in, keeping its depth and its side */
+function fitSel(){const s=ui.sel&&findObj(ui.sel);if(!s||s.t!=='items')return;const it=s.o,fl=cur(),cx=it.x+it.w/2,cy=it.y+it.h/2,r=roomAt(fl,cx,cy);if(!r){flash('Put it inside a room first');return}
+  const side=((it.rot||0)/90)%2===1;mutate(()=>{if(!side){it.w=n(r.w);it.x=n(r.x)}else{it.w=n(r.h);it.x=n(cx-it.w/2);it.y=n(r.y+r.h/2-it.h/2)}})}
 function rotSel(){const s=ui.sel&&findObj(ui.sel);if(!s||s.t!=='items')return;mutate(()=>{s.o.rot=((s.o.rot||0)+90)%360;snapWall(s.o)})}
 function moveSel(dx,dy){const s=ui.sel&&findObj(ui.sel);if(!s)return;mutate(()=>{const fl=cur(),list=s.t==='rooms'?groupOf(fl,s.o).flatMap(r=>[r,...kidsOf(fl,r)]):[s.o];for(const o of list){o.x=n(o.x+dx);o.y=n(o.y+dy)}})}
 function uniqueName(base){const names=new Set(cur().rooms.map(r=>r.name));if(!names.has(base))return base;let i=2;while(names.has(`${base} ${i}`))i++;return`${base} ${i}`}
@@ -1884,7 +1916,7 @@ $('#props').addEventListener('click',e=>{
   if(a==='zup'||a==='zdown'||a==='zsurf'||a==='zfloor'){mutate(()=>{const o=s.o;o.z=a==='zup'?n((o.z||0)+.1):a==='zdown'?n(Math.max(0,(o.z||0)-.1)):a==='zsurf'?surfaceBelow(cur(),o):0;if(a==='zsurf')flash(o.z?`Placed on top at ${o.z.toFixed(2)} m`:'Nothing to stand on here, so it stays on the floor')});return}
   if(a==='flipx'){mutate(()=>{s.o.fx=!s.o.fx});return}
   if(a==='swing'){mutate(()=>swingFlip(s.o));return}
-  if(a==='del')delSel();else if(a==='dup')dupSel();else if(a==='rot')rotSel();
+  if(a==='del')delSel();else if(a==='dup')dupSel();else if(a==='rot')rotSel();else if(a==='fit')fitSel();
   else if(a==='btnKind'||a==='btnAll'){const src=s.o;mutate(()=>{let c=0;for(const f of doc.floors)for(const d of f.devices)if(d!==src&&(a==='btnAll'||d.kind===src.kind)){const nb={...(src.btn||{})};if(a==='btnAll')delete nb.color;d.btn=nb;c++}flash(`Copied this design to ${c} device${c===1?'':'s'}`)})}
   else if(a==='btnReset')mutate(()=>{delete s.o.btn});
   else if(a==='wallReset')mutate(()=>{doc.look.wall=''});
