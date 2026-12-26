@@ -436,6 +436,7 @@ body.wall[data-wt=nordic] .wcard.glass,body.wall[data-wt=nordic] .wscene,body.wa
       <button data-menu="empty">⬜ Start from empty floors</button>
       <button data-menu="hd">✨ HD quality: <b id="hdAllowL">allowed</b></button>
       <button data-menu="hdbtn">✨ HD button in 3D: <b id="hdBtnL">shown</b></button>
+      <button data-menu="free3d">🔄 Free 3D (turn and zoom with a finger): <b id="free3dL">off</b></button>
     </div></details>
   </div>
 </header>
@@ -1698,7 +1699,7 @@ function renderPlan(){
   const is3=ui.view==='3d',isR=ui.view==='rooms';svg.style.display=is3||isR?'none':'';$('#zbar').style.display=is3||isR?'none':'';$('#v3').hidden=!is3;$('#rv').hidden=!isR;$('#hint').hidden=isR&&!hintMsg;
   let h;
   if(hintMsg)h=hintMsg;
-  else if(is3)h=isView()&&isHe()?'גררו כדי לסובב · שתי אצבעות להזזה ולזום · הקישו על אור כדי להדליק אותו':'Drag to rotate · right-drag to pan · scroll to zoom · click a light to switch it';
+  else if(is3)h=!v3Free()?(isView()&&isHe()?'הקישו על חדר כדי לראות אותו · הקישו על אור כדי להדליק אותו':'Tap a room to see it · tap a light to switch it'):isView()&&isHe()?'גררו כדי לסובב · שתי אצבעות להזזה ולזום · הקישו על אור כדי להדליק אותו':'Drag to rotate · right-drag to pan · scroll to zoom · click a light to switch it';
   else if(ui.preview)h='Preview — tap lights, switches and plugs to see them react';
   else if(ui.tool==='draw'&&ui.extend)h=`Drag a rectangle touching “${(cur().rooms.find(x=>x.id===ui.extend)||{}).name}” to add a section · Esc to cancel`;
   else if(ui.tool==='draw')h=`Drag on the plan to draw: ${ROOM_LABEL[ui.drawType]} · Esc to cancel`;
@@ -1992,6 +1993,7 @@ document.querySelector('details.menu').addEventListener('click',e=>{
   if(m==='save')download(`${slug(doc.title)||'home'}-floorplan.json`,JSON.stringify(doc,null,2),'application/json');
   else if(m==='open')$('#fileIn').click();
   else if(m==='hd'){mutate(()=>{doc.hd=Object.assign({allow:true,button:true},doc.hd);doc.hd.allow=!doc.hd.allow});flash(doc.hd.allow?'HD quality allowed. Turn it on with ✨ HD in the 3D view':'HD quality disabled on every device')}
+  else if(m==='free3d'){mutate(()=>{doc.free3d=!doc.free3d});if(V.ctl)V.ctl.enabled=v3Free()&&!V.fly;flash(doc.free3d?'🔄 Free 3D on: turn and zoom the house with a finger':'Fixed angle: tap a room to see it, nothing to turn')}
   else if(m==='hdbtn')mutate(()=>{doc.hd=Object.assign({allow:true,button:true},doc.hd);doc.hd.button=!doc.hd.button});
   else if(m==='example'){if(confirm('Replace your current design with the example home? (You can undo this.)'))mutate(()=>{doc=sample();ui.floor=0;ui.sel=null})}
   else if(m==='empty'){if(confirm('Start over with two empty floors? (You can undo this.)'))mutate(()=>{const ents=doc.entities;doc=emptyHome();doc.entities=ents;ui.floor=0;ui.sel=null})}
@@ -2179,7 +2181,7 @@ function prSet(v){if(V.r&&Math.abs(V.r.getPixelRatio()-v)>.01){V.r.setPixelRatio
 function prLearn(){const m=V.mv;V.mv=null;if(!m||m.length<12||!V.r||prSlow())return;const d=[];for(let i=1;i<m.length;i++)d.push(m[i]-m[i-1]);d.sort((a,b)=>a-b);
   if(d[d.length>>1]>34&&V.r.getPixelRatio()>1){try{localStorage.setItem('home3d-slow','1')}catch(e){}}}
 function homePose(box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),span=Math.max(s.x,s.z,4)+s.y*.6;return{pos:new THREE.Vector3(c.x,c.y+span*.95,c.z+span*1.2),tgt:c}}
-function frame3D(box){const p=homePose(box);cancelAnimationFrame(V.fly);V.fly=0;V.ctl.enabled=true;V.vo=null;voApply();V.cam.position.copy(p.pos);V.ctl.target.copy(p.tgt);V.ctl.update()}
+function frame3D(box){const p=homePose(box);cancelAnimationFrame(V.fly);V.fly=0;V.ctl.enabled=v3Free();V.vo=null;voApply();V.cam.position.copy(p.pos);V.ctl.target.copy(p.tgt);V.ctl.update()}
 /* fast path: when only on/off states or the selection changed, update the existing scene instead of rebuilding it */
 function sig3D(){return JSON.stringify([phOn(),ui.focus&&[ui.focus.key,V.fstage,V.ffk],wallTheme(),isView()&&dashLang(),doc.floors,doc.look,ui.floor,ui.v3all,ui.v3full,ui.explode,ui.night,curP()===PAL.dark,doc.floors.map(f=>f.items.filter(i=>i.kind==='gate'||i.kind==='pool').map(i=>gateOpen(f,i,i.kind==='pool'?'pool_cover':'gate')))])}
 function selHelper(){if(V.helper){V.scene.remove(V.helper);V.helper.geometry.dispose();V.helper=null}
@@ -2364,6 +2366,7 @@ function hdSync(){const on=hdWanted(),first=hdNow===null;
       if(V.r){V.r.setPixelRatio(prOf());size3D()}
       V.sig=null;if(ui.view==='3d'&&V.root)requestAnimationFrame(()=>render3DView())}}
   const b=$('#hqBtn');if(b){b.style.display=hdAllowed()&&(doc.hd||{}).button!==false?'':'none';b.classList.toggle('on',HQ)}
+  {const f=$('#free3dL');if(f)f.textContent=doc.free3d?'on':'off'}
   const a=$('#hdAllowL'),c=$('#hdBtnL');if(a)a.textContent=hdCard()===false?'off on this card':(doc.hd||{}).allow!==false?'allowed':'disabled';if(c)c.textContent=(doc.hd||{}).button!==false?'shown':'hidden'}
 $('#hqBtn').addEventListener('click',()=>{hdMem=HQ?'0':'1';try{localStorage.setItem('home3d-hq',hdMem)}catch(e){}hdSync();
   flash(HQ?'✨ HD on (this device)':'HD off (this device)')});
@@ -2481,7 +2484,7 @@ function phSave(){if(!PHO.n||!V.r)return;const r=V.r,cv=r.domElement,ac=r.autoCl
   if(dark){const g=x.createRadialGradient(c2.width/2,c2.height*.45,0,c2.width/2,c2.height*.45,Math.max(c2.width,c2.height)*.75);g.addColorStop(0,'#2a303b');g.addColorStop(1,'#0b0e13');x.fillStyle=g}else x.fillStyle=ui.night?'#070a10':curP().bg;
   x.fillRect(0,0,c2.width,c2.height);x.drawImage(cv,0,0);draw3D();
   const e=rfRoom(),nm=(e?TN(e.r.name||ROOM_LABEL[e.r.type]||'room'):TN(cur().name||'home')).replace(/[\\/:*?"<>|]+/g,'').trim()||'home';
-  c2.toBlob(bl=>{if(!bl)return;const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm+'.jpg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},'image/jpeg',.93)}
+  c2.toBlob(async bl=>{if(!bl)return;try{if(typeof claudeSave==='function'&&await claudeSave(nm+'.jpg',bl))return}catch(e){}const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm+'.jpg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},'image/jpeg',.93)}
 /* ---------- dashboard language: English / עברית (Rooms dashboard and wall display) ---------- */
 const HE={'Customize the dashboard':'התאמת הדשבורד','Done':'סיום',"Tap a device or a room's 👁 to hide or show it. Hidden ones are faded here and left out of the dashboard.":'הקישו על מכשיר או על 👁 של חדר כדי להסתיר או להציג אותו. מוסתרים נראים כאן חיוורים ולא יופיעו בדשבורד.',
   '"Lights on" button at the top':'כפתור "אורות דולקים" למעלה','Number of devices':'מספר המכשירים','List of rooms without devices':'רשימת חדרים בלי מכשירים','Cameras':'מצלמות','Style':'סגנון',
@@ -2577,7 +2580,12 @@ function rfPose(e,keepAz){const b=e.box,H=e.H,tgt=new THREE.Vector3((b.x0+b.x1)/
   let lo=1,hi=120;for(let i=0;i<28;i++){const d=(lo+hi)/2,r=m(d);if(r.w<=S.w&&r.h<=S.h)hi=d;else lo=d}
   const r=m(hi);return{pos:cam.position.clone(),tgt,vo:{x:r.cx-(S.x+S.w/2),y:r.cy-(S.y+S.h/2)}}}
 /* smooth flight: the camera swings around on an arc while the cut-away box closes in on the room */
-function rfFly(to,box,ms,done){cancelAnimationFrame(V.fly);const t0=V.ctl.target.clone(),s0=new THREE.Spherical().setFromVector3(V.cam.position.clone().sub(t0)),s1=new THREE.Spherical().setFromVector3(to.pos.clone().sub(to.tgt)),
+/* fixed angle (the default): no turning or zooming; a room change is a quick fade, light on any tablet */
+function v3Free(){return!!doc.free3d}
+function rfFade(go){const cv=V.r.domElement;clearTimeout(V.fdT);cv.style.transition='opacity .16s ease';cv.style.opacity='0';V.fly=-1;V.ctl.enabled=false;
+  V.fdT=setTimeout(()=>{V.fly=0;try{go()}finally{draw3D();requestAnimationFrame(()=>{cv.style.transition='opacity .3s ease';cv.style.opacity='1'})}},170)}
+function rfJump(to,done){V.ctl.target.copy(to.tgt);V.cam.position.copy(to.pos);V.vo=ui.focus?to.vo:null;voApply();V.ctl.update();V.r.shadowMap.needsUpdate=true;prSet(prOf());if(done)done()}
+function rfFly(to,box,ms,done){if(!v3Free()){rfFade(()=>rfJump(to,done));return}cancelAnimationFrame(V.fly);const t0=V.ctl.target.clone(),s0=new THREE.Spherical().setFromVector3(V.cam.position.clone().sub(t0)),s1=new THREE.Spherical().setFromVector3(to.pos.clone().sub(to.tgt)),
     v0=V.vo||{x:0,y:0},b0=V.cb,st=performance.now();let dth=s1.theta-s0.theta;while(dth>Math.PI)dth-=2*Math.PI;while(dth<-Math.PI)dth+=2*Math.PI;
   V.ctl.enabled=false;clearTimeout(V.prT);prSet(prMove());const L=(a,c,e)=>a+(c-a)*e;
   const step=now=>{const k=Math.min(1,(now-st)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
@@ -2585,13 +2593,19 @@ function rfFly(to,box,ms,done){cancelAnimationFrame(V.fly);const t0=V.ctl.target
     V.vo={x:L(v0.x,to.vo.x,e),y:L(v0.y,to.vo.y,e)};voApply();
     if(box&&b0)rfClipSet({x0:L(b0.x0,box.x0,e),x1:L(b0.x1,box.x1,e),z0:L(b0.z0,box.z0,e),z1:L(b0.z1,box.z1,e)});
     V.ctl.update();draw3D();
-    if(k<1)V.fly=requestAnimationFrame(step);else{V.fly=0;V.ctl.enabled=true;if(!ui.focus){V.vo=null;voApply()}V.r.shadowMap.needsUpdate=true;prSet(prOf());draw3D();if(done)done()}};
+    if(k<1)V.fly=requestAnimationFrame(step);else{V.fly=0;V.ctl.enabled=v3Free();if(!ui.focus){V.vo=null;voApply()}V.r.shadowMap.needsUpdate=true;prSet(prOf());draw3D();if(done)done()}};
   V.fly=requestAnimationFrame(step)}
-function rfFocus(fi,key){if(!has3D())return;const was=ui.focus&&ui.focus.fi===fi;ui.v3all=false;if(ui.floor!==fi){ui.floor=fi;ui.sel=null}
+function rfFocus(fi,key){if(!has3D())return;if(!v3Free())return rfFocusFixed(fi,key);const was=ui.focus&&ui.focus.fi===fi;ui.v3all=false;if(ui.floor!==fi){ui.floor=fi;ui.sel=null}
   if(!was){V.cb=null}ui.focus={fi,key};V.fstage='fly';V.ffk=null;if(WALL.on)WALL.pause=Date.now()+60000;
   if(ui.view!=='3d')ui.view='3d';renderAll();if(WALL.on)wallRender();const e=rfRoom();if(!e)return;
   requestAnimationFrame(()=>{if(!ui.focus||ui.focus.key!==key)return;rfFly(rfPose(e),e.box,950,()=>{if(ui.focus&&ui.focus.key===key){V.fstage='done';const k=rfSides(e.box);V.ffk=[k.x0,k.x1,k.z0,k.z1].join();render3DView()}})})}
-function rfExit(){if(!ui.focus)return;ui.focus=null;V.cb=null;V.fstage=null;cancelAnimationFrame(V.fly);V.ctl.enabled=true;renderAll();if(!V.home)return;
+function rfFocusFixed(fi,key){if(WALL.on)WALL.pause=Date.now()+60000;
+  const go=()=>{ui.v3all=false;if(ui.floor!==fi){ui.floor=fi;ui.sel=null}if(ui.view!=='3d')ui.view='3d';ui.focus={fi,key};V.fstage='done';V.cb=null;
+    if(!V.r||!V.root){renderAll();if(WALL.on)wallRender();return}rfUI();const e=rfRoom();if(!e){renderAll();return}
+    const p=rfPose(e);V.ctl.target.copy(p.tgt);V.cam.position.copy(p.pos);V.vo=p.vo;voApply();V.ctl.update();const k=rfSides(e.box);V.ffk=[k.x0,k.x1,k.z0,k.z1].join();
+    renderAll();if(WALL.on)wallRender()};
+  if(V.r&&V.root&&ui.view==='3d')rfFade(go);else go()}
+function rfExit(){if(!ui.focus)return;ui.focus=null;V.cb=null;V.fstage=null;cancelAnimationFrame(V.fly);V.ctl.enabled=v3Free();renderAll();if(!V.home)return;
   rfFly(Object.assign(homePose(V.home),{vo:{x:0,y:0}}),null,800)}
 /* the room list (left) and the room panel (right) over the 3D view */
 function rfUI(){const nav=$('#rfnav'),pn=$('#rfp');if(!nav)return;const on=ui.view==='3d'&&!!V.root&&!(WALL.on&&ui.rvEdit);nav.hidden=!on;if(!on){pn.hidden=true;return}
@@ -2603,6 +2617,7 @@ function rfUI(){const nav=$('#rfnav'),pn=$('#rfp');if(!nav)return;const on=ui.vi
         h+=`<button class="rfi${sel?' on':''}" data-rf="${fi}|${o.i}" style="--rc:${(P.rooms||{})[o.r.type]||'var(--accent)'}"><i>${ROOM_EMOJI[o.r.type]||'🏠'}</i><b>${esc(TN(o.r.name||ROOM_LABEL[o.r.type]||'Room'))}</b>${lit?`<em>💡${lit}</em>`:''}</button>`}}
     h+='</div>'}
   nav.dir=he?'rtl':'';if(nav.dataset.h!==h){const st=(nav.querySelector('.rfl')||{}).scrollTop||0;nav.innerHTML=h;nav.dataset.h=h;const l=nav.querySelector('.rfl');if(l)l.scrollTop=st}
+  {const l=nav.querySelector('.rfl'),o=l&&l.querySelector('.rfi.on'),k=e?e.fi+'|'+rvKey(e.r):'';if(o&&V.rfsk!==k){V.rfsk=k;if(l.scrollWidth>l.clientWidth+4){const lb=l.getBoundingClientRect(),ob=o.getBoundingClientRect();if(ob.left<lb.left||ob.right>lb.right)l.scrollLeft+=ob.left-lb.left-(lb.width-ob.width)/2}}}
   if(!e){pn.hidden=true;rfPlace();return}
   const hd=new Set(isView()?RV().hide:[]),devs=e.devs.filter(d=>!hd.has(d.id)),ls=devs.filter(isLamp),lit=ls.filter(d=>ON.has(d.id)).length,
     sens=ha.on?devs.filter(d=>d.kind==='temp'||d.kind==='humidity'):[],rest=devs.filter(d=>!sens.includes(d)),area=e.parts.reduce((a,x)=>a+groupArea(e.fl,x),0);
@@ -2910,7 +2925,7 @@ function wallNight(){const w=W();let nt=w.night==='on';
   if(w.night==='auto'){const sun=stOf('sun.sun');nt=sun?sun.state==='below_horizon':(h=>h>=19||h<6)(new Date().getHours())}
   document.body.classList.toggle('wnight',nt);if(nt!==ui.night){ui.night=nt;return true}return false}
 function wallSpin(){cancelAnimationFrame(WALL.raf);if(!WALL.on||!V.ctl)return;const w=W();V.ctl.autoRotate=false;
-  if(w.rotate==='off'||ui.view!=='3d')return;
+  if(w.rotate==='off'||ui.view!=='3d'||!v3Free())return;
   const loop=()=>{if(!WALL.on)return;const go=Date.now()>WALL.pause;V.ctl.autoRotate=go;V.ctl.autoRotateSpeed=w.rotate==='slow'?.25:.7;if(go)V.ctl.update();WALL.raf=requestAnimationFrame(loop)};loop()}
 async function wallWake(){if(!WALL.on||!W().wake||!navigator.wakeLock)return;try{WALL.wake=await navigator.wakeLock.request('screen')}catch(e){}}
 function wallApply(){langApply();const w=W();{const t=wallTheme();if(t)document.body.dataset.wt=t;else delete document.body.dataset.wt}ui.view=w.view;ui.v3all=w.all;ui.v3full=w.full;ui.preview=true;ui.sel=null;ui.tool='select';ui.draft=null;wallNight();wallBarButtons();
