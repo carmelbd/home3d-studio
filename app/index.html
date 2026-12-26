@@ -178,6 +178,9 @@ button.rvchip{cursor:pointer}button.rvchip.on{background:#f5b400;border-color:#f
 #rv[data-th=nordic] .rvchip.on,#rv[data-th=nordic] .rlt.on{background:#b8643a;border-color:#b8643a;color:#fff}
 body.wall #rvsc{padding:24px 28px 96px}
 @media (max-width:600px){#rvsc{padding:16px 14px 28px}.rvhead h1{font-size:20px;width:100%}}
+#v3.rfmood{background:radial-gradient(90% 80% at 50% 45%,#2a3140 0%,#141820 55%,#07090d 100%)}
+#v3.rfmood #rfnav,#v3.rfmood #rfp{--panel:#161b24;--panel2:rgba(255,255,255,.06);--border:rgba(255,255,255,.1);--text:#eef2f8;--muted:#8d97a8;color-scheme:dark}
+#v3.rfmood .v3bar{background:rgba(22,27,36,.85);border-color:rgba(255,255,255,.1)}#v3.rfmood .v3bar button{color:#dfe5ee}
 #rfnav,#rfp{position:absolute;z-index:2;color:var(--text);background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--border);border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.18)}
 #rfnav{left:12px;top:12px;display:flex;flex-direction:column;padding:6px;width:176px;max-height:calc(100% - 76px)}
 #rfnav .rfh{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--muted);font:600 11.5px/1 inherit;letter-spacing:.06em;text-transform:uppercase;padding:7px 8px;cursor:pointer;text-align:start}
@@ -2092,6 +2095,7 @@ function buildFloor(fl,P,o){
     const gl=mesh(new THREE.BoxGeometry(len,.96,.02),glassM,false);gl.position.set(mx,.48,mz);gl.rotation.y=ang;g.add(gl);
     const bar=mesh(new THREE.BoxGeometry(len+.04,.04,.05),railM);bar.position.set(mx,.98,mz);bar.rotation.y=ang;g.add(bar)}
   for(const e of wallEdges(fl)){
+    if(o.skip&&rfSkipEdge(e,o.skip))continue;
     const hgt=e.rail?1:e.low?Math.min(H,1.2):H,t=e.rail?.05:.12;
     const seg=(a,b,y0,y1,m,ext=true)=>{let a2=a,b2=b;if(ext){if(Math.abs(a-e.a)<1e-6)a2-=t/2;if(Math.abs(b-e.b)<1e-6)b2+=t/2}
       const len=b2-a2,hh=y1-y0;if(len<.01||hh<.01)return;const w=mesh(e.ax==='h'?wallUV(new THREE.BoxGeometry(len,hh,t),len,hh,t):wallUV(new THREE.BoxGeometry(t,hh,len),t,hh,len),m,m!==glassM);
@@ -2116,7 +2120,8 @@ function buildFloor(fl,P,o){
       const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(d.x,.03,d.y),new THREE.Vector3(d.x,dy-.25,d.y)]),new THREE.LineBasicMaterial({color:b.color,transparent:true,opacity:.6*b.op}));ln.userData.own=true;ln.visible=!ui.focus;g.add(ln);
       /* every light gets its lamp even when off (intensity 0): switching then never changes the light count, so no shader rebuilds */
       if(k.domain==='light'){Object.assign(live,{lamp:true,lc:d.kind==='strip'?b.color:'#ffc56b',lpos:new THREE.Vector3(d.x,Math.min(2.3,H+.6),d.y),g});
-        const gl=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({map:getGlow(),transparent:true,depthWrite:false,opacity:ui.night?1:.8,blending:THREE.AdditiveBlending}));gl.rotation.x=-Math.PI/2;gl.position.set(d.x,.03,d.y);gl.userData.own=true;gl.visible=on;g.add(gl);live.gl=gl}
+        const gl=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.4),new THREE.MeshBasicMaterial({map:getGlow(),transparent:true,depthWrite:false,opacity:ui.night?1:.8,blending:THREE.AdditiveBlending}));gl.rotation.x=-Math.PI/2;gl.position.set(d.x,.03,d.y);gl.userData.own=true;gl.visible=on;g.add(gl);live.gl=gl;
+        if(ui.focus){const hs=new THREE.Sprite(new THREE.SpriteMaterial({map:getGlow(),color:live.lc,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:ui.night?.95:.7}));hs.scale.set(1.5,1.5,1);hs.position.copy(live.lpos).y-=.25;hs.userData.own=true;hs.userData.halo=1;hs.visible=on;g.add(hs);live.halo=hs}}
     }}
   mergeMeshes(g,false);
   return g;
@@ -2149,7 +2154,7 @@ function ensure3D(){
   V.r=new THREE.WebGLRenderer({antialias:true,alpha:true});V.r.setClearColor(0x000000,0);V.r.setPixelRatio(prOf());V.r.shadowMap.autoUpdate=false;V.r.shadowMap.enabled=true;V.r.shadowMap.type=THREE.PCFSoftShadowMap;realR(V.r);
   $('#v3').prepend(V.r.domElement);
   V.scene=new THREE.Scene();V.cam=new THREE.PerspectiveCamera(40,1,.1,500);
-  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',()=>{if(ui.focus&&V.cb)rfClipSet(V.cb);draw3D()});V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true;clearTimeout(V.prT);prSet(prMove())});V.ctl.addEventListener('end',()=>{V.moving=false;prLearn();clearTimeout(V.prT);V.prT=setTimeout(()=>{if(!V.moving){prSet(prOf());draw3D()}},180)});
+  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',()=>{if(ui.focus&&V.fstage==='done')rfFront();else if(ui.focus&&V.cb)rfClipSet(V.cb);draw3D()});V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true;clearTimeout(V.prT);prSet(prMove())});V.ctl.addEventListener('end',()=>{V.moving=false;prLearn();clearTimeout(V.prT);V.prT=setTimeout(()=>{if(!V.moving){prSet(prOf());draw3D()}},180)});
   new ResizeObserver(size3D).observe($('#v3'));
   let down=null;const el=V.r.domElement;
   const pts=new Set();let multi=false;
@@ -2174,7 +2179,7 @@ function prLearn(){const m=V.mv;V.mv=null;if(!m||m.length<12||!V.r||prSlow())ret
 function homePose(box){const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),span=Math.max(s.x,s.z,4)+s.y*.6;return{pos:new THREE.Vector3(c.x,c.y+span*.95,c.z+span*1.2),tgt:c}}
 function frame3D(box){const p=homePose(box);cancelAnimationFrame(V.fly);V.fly=0;V.ctl.enabled=true;V.vo=null;voApply();V.cam.position.copy(p.pos);V.ctl.target.copy(p.tgt);V.ctl.update()}
 /* fast path: when only on/off states or the selection changed, update the existing scene instead of rebuilding it */
-function sig3D(){return JSON.stringify([ui.focus&&ui.focus.key,wallTheme(),isView()&&dashLang(),doc.floors,doc.look,ui.floor,ui.v3all,ui.v3full,ui.explode,ui.night,curP()===PAL.dark,doc.floors.map(f=>f.items.filter(i=>i.kind==='gate'||i.kind==='pool').map(i=>gateOpen(f,i,i.kind==='pool'?'pool_cover':'gate')))])}
+function sig3D(){return JSON.stringify([ui.focus&&[ui.focus.key,V.fstage,V.ffk],wallTheme(),isView()&&dashLang(),doc.floors,doc.look,ui.floor,ui.v3all,ui.v3full,ui.explode,ui.night,curP()===PAL.dark,doc.floors.map(f=>f.items.filter(i=>i.kind==='gate'||i.kind==='pool').map(i=>gateOpen(f,i,i.kind==='pool'?'pool_cover':'gate')))])}
 function selHelper(){if(V.helper){V.scene.remove(V.helper);V.helper.geometry.dispose();V.helper=null}
   if(ui.sel){let found=null;V.root.traverse(x=>{if(x.userData.id===ui.sel&&!x.isSprite&&!found)found=x});if(found){V.helper=new THREE.BoxHelper(found,0x2f6fed);V.scene.add(V.helper)}}}
 /* lamps: a pool of point lights sized in steps of 4 for the lights that are on; switching inside a step needs no shader rebuild */
@@ -2183,7 +2188,7 @@ function lampPool(build){const lamps=[];V.root.traverse(x=>{const L=x.userData.l
   if(lamps.length>V.pool.length)return false;
   V.pool.forEach((pl,i)=>{const L=lamps[i];if(!L){pl.intensity=0;return}pl.intensity=ui.night?2.6:1.5;pl.color.set(L.lc).convertSRGBToLinear();pl.position.copy(L.g.localToWorld(L.lpos.clone()))});return true}
 function live3D(){const fl=cur();V.root.traverse(x=>{const L=x.userData.live;if(!L)return;const on=ON.has(L.d.id),t=devTex(L.d,on),sz=L.sz*(L.fl===fl&&ui.sel===L.d.id?1.3:1);
-    if(x.material.map!==t.tex){x.material.map=t.tex;x.material.needsUpdate=true}x.scale.set(sz*t.w,sz*t.h,1);if(L.gl)L.gl.visible=on});
+    if(x.material.map!==t.tex){x.material.map=t.tex;x.material.needsUpdate=true}x.scale.set(sz*t.w,sz*t.h,1);if(L.gl)L.gl.visible=on;if(L.halo)L.halo.visible=on});
   if(!lampPool(false)){V.sig=null;return render3DView()}
   selHelper();linearize(V.root);size3D();draw3D();rfUI()}
 function render3DView(reset){
@@ -2192,21 +2197,26 @@ function render3DView(reset){
   const sig=sig3D();if(!reset&&V.root&&V.sig===sig)return live3D();V.sig=sig;
   const P=curP(),all=ui.v3all,full=ui.v3full||!!foc;
   if(V.root){V.scene.remove(V.root);clearObj(V.root)}dropLights(V.scene,V.lights);if(V.helper){V.scene.remove(V.helper);V.helper.geometry.dispose();V.helper=null}
-  V.scene.background=wallTheme()?null:new THREE.Color(ui.night?'#070a10':P.bg);
+  V.scene.background=wallTheme()||foc?null:new THREE.Color(ui.night?'#070a10':P.bg);$('#v3').classList.toggle('rfmood',!!foc&&!wallTheme());
   const idx=all?doc.floors.map((_,i)=>i):[ui.floor];
   V.root=new THREE.Group();
-  let elev=0;idx.forEach((fi,j)=>{const g=buildFloor(doc.floors[fi],P,{full,labels:wallOn()?W().labels:true,area:wallOn()?W().area:true,devices:wallOn()?W().devices:true,sel:fi===ui.floor?ui.sel:null,fromAbove:!idx.includes(fi+1)});g.position.y=elev+(ui.explode?j*2.6:0);elev+=lvlOf(doc.floors[fi]);g.userData.floor=fi;V.root.add(g)});
+  const dio=foc&&V.fstage==='done'&&rfDio(foc);
+  if(dio){const g=buildFloor(dio.fl,P,{full:true,labels:wallOn()?W().labels:true,area:wallOn()?W().area:true,devices:wallOn()?W().devices:true,sel:ui.sel,fromAbove:false,skip:dio.skip});g.userData.floor=ui.floor;V.root.add(g)}
+  else{let elev=0;idx.forEach((fi,j)=>{const g=buildFloor(doc.floors[fi],P,{full,labels:wallOn()?W().labels:true,area:wallOn()?W().area:true,devices:wallOn()?W().devices:true,sel:fi===ui.floor?ui.sel:null,fromAbove:!idx.includes(fi+1)});g.position.y=elev+(ui.explode?j*2.6:0);elev+=lvlOf(doc.floors[fi]);g.userData.floor=fi;V.root.add(g)})}
   V.scene.add(V.root);V.root.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(V.root);
-  const below=!all&&belowOf(cur());if(below)withBelow(V.root,cur(),P);
+  const below=!all&&!foc&&belowOf(cur());if(below)withBelow(V.root,cur(),P);
   V.lights=addLights(V.scene,box,P===PAL.dark,ui.night);
   if(foc){/* sharper sun shadows: the shadow map covers only the room */const dl=V.lights[2],b=foc.box,sp=Math.max(b.x1-b.x0,b.z1-b.z0,3)+1.2,c=new THREE.Vector3((b.x0+b.x1)/2,0,(b.z0+b.z1)/2);
-    dl.position.copy(c).addScaledVector(new THREE.Vector3(-.55,.85,.7).normalize(),sp*2.2);dl.target.position.copy(c);const sc=dl.shadow.camera;sc.left=sc.bottom=-sp*.75;sc.right=sc.top=sp*.75;sc.near=.5;sc.far=sp*5;sc.updateProjectionMatrix();dl.shadow.normalBias=.03}V.scene.environment=ui.night?null:envOf(V.r);
+    dl.position.copy(c).addScaledVector(new THREE.Vector3(-.55,.85,.7).normalize(),sp*2.2);if(!ui.night){dl.color.set(0xffdcb0).convertSRGBToLinear();dl.userData.lin=1;dl.intensity*=.8;V.lights[0].intensity*=.75}dl.target.position.copy(c);const sc=dl.shadow.camera;sc.left=sc.bottom=-sp*.75;sc.right=sc.top=sp*.75;sc.near=.5;sc.far=sp*5;sc.updateProjectionMatrix();dl.shadow.normalBias=.03}V.scene.environment=ui.night?null:envOf(V.r);
   const fb=foc&&foc.box,gnd=new THREE.Mesh(fb?new THREE.PlaneGeometry(fb.x1-fb.x0+.2,fb.z1-fb.z0+.2):new THREE.PlaneGeometry(400,400),new THREE.ShadowMaterial({opacity:P===PAL.dark?.35:.2}));gnd.rotation.x=-Math.PI/2;gnd.position.y=(below?-lvlOf(below):0)-.265;gnd.receiveShadow=true;if(fb){gnd.position.x=(fb.x0+fb.x1)/2;gnd.position.z=(fb.z0+fb.z1)/2}gnd.userData.own=true;V.root.add(gnd);
   if(ui.sel){let found=null;V.root.traverse(x=>{if(x.userData.id===ui.sel&&!x.isSprite&&!found)found=x});
     if(found){V.helper=new THREE.BoxHelper(found,0x2f6fed);V.scene.add(V.helper)}}
   V.root.updateMatrixWorld(true);lampPool(true);linearize(V.scene);
-  if(foc){if(!V.cb)V.cb={x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z};rfMats(true);V.cfk=null;rfClipSet(V.cb)}else{V.cb=null;rfMats(false)}
+  if(foc&&!dio){if(!V.cb)V.cb={x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z};rfMats(true);V.cfk=null;rfClipSet(V.cb)}else{if(!foc)V.cb=null;rfMats(false)}
+  V.fbox=foc?foc.box:null;
+  if(dio){/* lamp glow stays inside the room, never on the backdrop */const b=foc.box,m=.06,pl=V.gclip||(V.gclip=[0,1,2,3].map(()=>new THREE.Plane()));pl[0].setComponents(1,0,0,-(b.x0-m));pl[1].setComponents(-1,0,0,b.x1+m);pl[2].setComponents(0,0,1,-(b.z0-m));pl[3].setComponents(0,0,-1,b.z1+m);
+    V.r.localClippingEnabled=true;V.root.traverse(x=>{const L=x.userData.live;if(L&&L.lamp)for(const o of[L.gl,L.halo])if(o){o.material.clippingPlanes=pl;o.material.needsUpdate=true}})}
   V.r.shadowMap.needsUpdate=true;V.home=box;
   const key=all?'all':String(ui.floor);if(reset||V.key!==key){V.key=key;frame3D(box)}
   size3D();draw3D();rfUI();
@@ -2447,7 +2457,17 @@ function rfRoom(){const f=ui.focus;if(!f)return null;if(ui.view!=='3d'||ui.v3all
   const d=roomsData()[f.fi],e=d&&d.rooms.find(x=>rvKey(x.r)===f.key);if(!e){rfDrop();return null}
   const fl=d.fl,all=e.parts.flatMap(p=>groupOf(fl,p));let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const r of all){x0=Math.min(x0,r.x);x1=Math.max(x1,r.x+r.w);z0=Math.min(z0,r.y);z1=Math.max(z1,r.y+r.h)}
   return{...e,fl,fi:f.fi,box:{x0,x1,z0,z1},H:+fl.ch||2.7}}
-function rfDrop(){ui.focus=null;V.cb=null;V.vo=null}
+function rfDrop(){ui.focus=null;V.cb=null;V.vo=null;V.fstage=null}
+/* after the flight the room is drawn on its own, like a model: only its floor, its walls, its furniture and devices. The two walls
+   on your side are left out (and rebuilt when you walk around it), so nothing is sliced */
+function rfSides(b){const c=V.cam.position;return{x0:c.x<b.x0,x1:c.x>b.x1,z0:c.z<b.z0,z1:c.z>b.z1,b}}
+function rfSkipEdge(e,k){const b=k.b,n=(v,w)=>Math.abs(v-w)<.03;return e.ax==='h'?(k.z0&&n(e.c,b.z0))||(k.z1&&n(e.c,b.z1)):(k.x0&&n(e.c,b.x0))||(k.x1&&n(e.c,b.x1))}
+function rfDio(e){const fl=e.fl,rs=[...new Set(e.parts.flatMap(p=>groupOf(fl,p)))],k=rfSides(e.box),b=e.box,
+    inR=(x,y,m)=>rs.some(r=>x>=r.x-m&&x<=r.x+r.w+m&&y>=r.y-m&&y<=r.y+r.h+m),
+    front=(x,y)=>(k.x0&&Math.abs(x-b.x0)<.2)||(k.x1&&Math.abs(x-b.x1)<.2)||(k.z0&&Math.abs(y-b.z0)<.2)||(k.z1&&Math.abs(y-b.z1)<.2);
+  const items=fl.items.filter(it=>{const x=it.x+it.w/2,y=it.y+it.h/2;return inR(x,y,.12)&&!front(x,y)});
+  return{fl:{...fl,rooms:rs,items,devices:fl.devices.filter(d=>inR(d.x,d.y,.05))},skip:k}}
+function rfFront(){if(!V.fbox)return;const k=rfSides(V.fbox),key=[k.x0,k.x1,k.z0,k.z1].join();if(key===V.ffk)return;V.ffk=key;cancelAnimationFrame(V.frq);V.frq=requestAnimationFrame(()=>{if(ui.focus&&V.fstage==='done')render3DView()})}
 /* the cut-away box: the walls on the side you look from are cut at their inner face, the far walls stay */
 function rfClipSet(b){V.cb=b;if(!V.clip)return;const c=V.cam.position,T=.075,O=.09,
   f=[c.x<b.x0,c.x>b.x1,c.z<b.z0,c.z>b.z1],x0=f[0]?b.x0+T:b.x0-O,x1=f[1]?b.x1-T:b.x1+O,z0=f[2]?b.z0+T:b.z0-O,z1=f[3]?b.z1-T:b.z1+O;
@@ -2455,7 +2475,7 @@ function rfClipSet(b){V.cb=b;if(!V.clip)return;const c=V.cam.position,T=.075,O=.
   const k=f.join();if(V.cfk!==k){V.cfk=k;if(V.r)V.r.shadowMap.needsUpdate=true}}
 function rfMats(on){if(!V.clip)V.clip=[0,1,2,3,4].map(()=>new THREE.Plane());V.r.localClippingEnabled=!!on;const pl=on?V.clip:null;
   V.scene.traverse(o=>{for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])if(m.clippingPlanes!==pl){m.clippingPlanes=pl;m.clipShadows=!!on;m.needsUpdate=true}})}
-const rfInside=p=>!ui.focus||!V.clip||V.clip.every(pl=>pl.distanceToPoint(p)>=-.01);
+const rfInside=p=>!ui.focus||!V.clip||V.fstage==='done'||V.clip.every(pl=>pl.distanceToPoint(p)>=-.01);
 function voApply(){const b=V.r.domElement.getBoundingClientRect(),w=b.width||1,h=b.height||1;if(V.vo&&(Math.abs(V.vo.x)>.5||Math.abs(V.vo.y)>.5))V.cam.setViewOffset(w,h,V.vo.x,V.vo.y,w,h);else V.cam.clearViewOffset()}
 /* the free part of the 3D view: not under the room list, the room panel, the bottom bar or the wall display's clock, weather and scenes */
 function rfSafe(){const C=V.r.domElement.getBoundingClientRect(),ins={l:0,r:0,t:0,b:0};
@@ -2478,7 +2498,7 @@ function rfPose(e,keepAz){const b=e.box,H=e.H,tgt=new THREE.Vector3((b.x0+b.x1)/
   let lo=1,hi=120;for(let i=0;i<28;i++){const d=(lo+hi)/2,r=m(d);if(r.w<=S.w&&r.h<=S.h)hi=d;else lo=d}
   const r=m(hi);return{pos:cam.position.clone(),tgt,vo:{x:r.cx-(S.x+S.w/2),y:r.cy-(S.y+S.h/2)}}}
 /* smooth flight: the camera swings around on an arc while the cut-away box closes in on the room */
-function rfFly(to,box,ms){cancelAnimationFrame(V.fly);const t0=V.ctl.target.clone(),s0=new THREE.Spherical().setFromVector3(V.cam.position.clone().sub(t0)),s1=new THREE.Spherical().setFromVector3(to.pos.clone().sub(to.tgt)),
+function rfFly(to,box,ms,done){cancelAnimationFrame(V.fly);const t0=V.ctl.target.clone(),s0=new THREE.Spherical().setFromVector3(V.cam.position.clone().sub(t0)),s1=new THREE.Spherical().setFromVector3(to.pos.clone().sub(to.tgt)),
     v0=V.vo||{x:0,y:0},b0=V.cb,st=performance.now();let dth=s1.theta-s0.theta;while(dth>Math.PI)dth-=2*Math.PI;while(dth<-Math.PI)dth+=2*Math.PI;
   V.ctl.enabled=false;clearTimeout(V.prT);prSet(prMove());const L=(a,c,e)=>a+(c-a)*e;
   const step=now=>{const k=Math.min(1,(now-st)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
@@ -2486,13 +2506,13 @@ function rfFly(to,box,ms){cancelAnimationFrame(V.fly);const t0=V.ctl.target.clon
     V.vo={x:L(v0.x,to.vo.x,e),y:L(v0.y,to.vo.y,e)};voApply();
     if(box&&b0)rfClipSet({x0:L(b0.x0,box.x0,e),x1:L(b0.x1,box.x1,e),z0:L(b0.z0,box.z0,e),z1:L(b0.z1,box.z1,e)});
     V.ctl.update();draw3D();
-    if(k<1)V.fly=requestAnimationFrame(step);else{V.fly=0;V.ctl.enabled=true;if(!ui.focus){V.vo=null;voApply()}V.r.shadowMap.needsUpdate=true;prSet(prOf());draw3D()}};
+    if(k<1)V.fly=requestAnimationFrame(step);else{V.fly=0;V.ctl.enabled=true;if(!ui.focus){V.vo=null;voApply()}V.r.shadowMap.needsUpdate=true;prSet(prOf());draw3D();if(done)done()}};
   V.fly=requestAnimationFrame(step)}
 function rfFocus(fi,key){if(!has3D())return;const was=ui.focus&&ui.focus.fi===fi;ui.v3all=false;if(ui.floor!==fi){ui.floor=fi;ui.sel=null}
-  if(!was){V.cb=null}ui.focus={fi,key};if(WALL.on)WALL.pause=Date.now()+60000;
+  if(!was){V.cb=null}ui.focus={fi,key};V.fstage='fly';V.ffk=null;if(WALL.on)WALL.pause=Date.now()+60000;
   if(ui.view!=='3d')ui.view='3d';renderAll();if(WALL.on)wallRender();const e=rfRoom();if(!e)return;
-  requestAnimationFrame(()=>{if(!ui.focus||ui.focus.key!==key)return;rfFly(rfPose(e),e.box,950)})}
-function rfExit(){if(!ui.focus)return;ui.focus=null;V.cb=null;cancelAnimationFrame(V.fly);V.ctl.enabled=true;renderAll();if(!V.home)return;
+  requestAnimationFrame(()=>{if(!ui.focus||ui.focus.key!==key)return;rfFly(rfPose(e),e.box,950,()=>{if(ui.focus&&ui.focus.key===key){V.fstage='done';const k=rfSides(e.box);V.ffk=[k.x0,k.x1,k.z0,k.z1].join();render3DView()}})})}
+function rfExit(){if(!ui.focus)return;ui.focus=null;V.cb=null;V.fstage=null;cancelAnimationFrame(V.fly);V.ctl.enabled=true;renderAll();if(!V.home)return;
   rfFly(Object.assign(homePose(V.home),{vo:{x:0,y:0}}),null,800)}
 /* the room list (left) and the room panel (right) over the 3D view */
 function rfUI(){const nav=$('#rfnav'),pn=$('#rfp');if(!nav)return;const on=ui.view==='3d'&&!!V.root&&!(WALL.on&&ui.rvEdit);nav.hidden=!on;if(!on){pn.hidden=true;return}
@@ -2519,7 +2539,7 @@ function rfPlace(){const nav=$('#rfnav'),pn=$('#rfp'),C=$('#v3').getBoundingClie
   if(WALL.on)for(const z of document.querySelectorAll('#wall .wz')){if(!z.children.length)continue;const R=z.getBoundingClientRect();if(!R.height||!R.width)continue;const p=z.dataset.pos,left=p[1]==='l'||(p[1]==='c'&&R.left<C.left+C.width*.3),right=p[1]==='r'||(p[1]==='c'&&R.right>C.right-C.width*.3);
     if(p[0]==='t'){const v=R.bottom-C.top;if(left)tl=Math.max(tl,v);if(right)tr=Math.max(tr,v)}else{const v=C.bottom-R.top;if(left)bl=Math.max(bl,v);if(right)br=Math.max(br,v)}}
   const hn=!WALL.on&&$('#hint');if(hn&&!hn.hidden&&getComputedStyle(hn).display!=='none'){const R=hn.getBoundingClientRect();if(R.height&&R.bottom>C.top&&R.right>C.right-330)tr=Math.max(tr,R.bottom-C.top)}
-  const bot=WALL.on?0:52,m=12;if(C.width<=700&&hn&&!hn.hidden&&getComputedStyle(hn).display!=='none'){const R=hn.getBoundingClientRect();if(R.height)tl=Math.max(tl,R.bottom-C.top-4)}nav.style.top=(tl+m)+'px';nav.style.maxHeight=`calc(100% - ${tl+Math.max(bl,bot)+2*m}px)`;
+  const vb=!WALL.on&&$('#v3bar'),vr=vb&&vb.getBoundingClientRect(),bot=vr&&vr.height?Math.max(0,C.bottom-vr.top)+4:WALL.on?0:52,m=12;if(C.width<=700&&hn&&!hn.hidden&&getComputedStyle(hn).display!=='none'){const R=hn.getBoundingClientRect();if(R.height)tl=Math.max(tl,R.bottom-C.top-4)}nav.style.top=(tl+m)+'px';nav.style.maxHeight=`calc(100% - ${tl+Math.max(bl,bot)+2*m}px)`;
   pn.style.top=(tr+m)+'px';pn.style.maxHeight=`calc(100% - ${tr+Math.max(br,bot)+2*m}px)`}
 $('#v3').addEventListener('click',e=>{const d=e.target.closest('[data-rfd]');
   if(d){const dv=doc.floors.flatMap(f=>f.devices).find(x=>x.id===d.dataset.rfd);if(!dv)return;
