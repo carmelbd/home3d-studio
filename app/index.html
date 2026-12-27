@@ -199,6 +199,7 @@ body.wall #rvsc{padding:24px 28px 96px}
 #rfpop .sw{flex:none;width:46px;height:27px;border-radius:99px;border:0;padding:0;background:#33404c;position:relative;cursor:pointer;transition:background .2s}#rfpop .sw span{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:left .2s}
 #rfpop .sw.on{background:#2fd3e6;box-shadow:0 0 12px rgba(47,211,230,.5)}#rfpop .sw.on span{left:22px}[dir=rtl]#rfpop .sw span{left:22px}[dir=rtl]#rfpop .sw.on span{left:3px}
 #rfpop .pb{display:flex;align-items:center;gap:8px;margin-top:12px}#rfpop .pb span{color:#ffd88a}#rfpop .pb em{font-style:normal;color:#8fb4bf;font-size:11.5px;width:34px;text-align:end}
+#rfpop .pc{display:flex;gap:6px;margin-top:12px}#rfpop .pc button{flex:1;padding:7px 4px;border-radius:10px;border:1px solid rgba(94,226,240,.3);background:rgba(94,226,240,.1);color:#bff6ff;font:inherit;font-size:12px;cursor:pointer}#rfpop .pc button:active{background:rgba(94,226,240,.3)}
 #rfpop input[type=range]{flex:1;accent-color:#2fd3e6;height:22px}
 #rfpop .pk{margin-top:10px;width:100%;padding:8px;border-radius:10px;border:1px solid rgba(94,226,240,.3);background:rgba(94,226,240,.1);color:#bff6ff;font:inherit;cursor:pointer}
 #rfp{right:12px;top:12px;width:300px;max-height:calc(100% - 76px);overflow:auto;padding:14px;animation:rfin .45s cubic-bezier(.2,.8,.2,1)}
@@ -425,7 +426,7 @@ body.wall[data-wt=neon] .wcard.glass,body.wall[data-wt=neon] .wscene,body.wall[d
 body.wall[data-wt=nordic] .wcard.glass,body.wall[data-wt=nordic] .wscene,body.wall[data-wt=nordic] .wbar{background:rgba(255,250,243,.78);border-color:rgba(160,120,90,.2);box-shadow:0 6px 22px rgba(120,80,50,.1)}
 .wsth{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}
 </style>
-<style>#exportBtn,#wallBtn{display:none!important}</style>
+<style>#exportBtn{display:none!important}</style>
 </head>
 <body>
 <header>
@@ -1830,6 +1831,7 @@ function freeSpot(c){const fl=cur();let p={...c},i=0;while(i++<12&&fl.devices.co
 function placeCenter(){
   const fl=cur(),s=ui.sel&&findObj(ui.sel);let r=null;
   if(s)r=s.t==='rooms'?s.o:roomAt(fl,center(s.o).x,center(s.o).y);
+  const lr=ui.focus||V.lastRoom;if(!r&&lr&&lr.fi===ui.floor){const fd=roomsData()[ui.floor],o=fd&&fd.rooms.find(x=>rvKey(x.r)===lr.key);if(o)r=o.r}
   return freeSpot(r?{x:r.x+r.w/2,y:r.y+r.h/2}:{x:fl.w/2,y:fl.h/2});
 }
 function guessEntity(kind,room){
@@ -2115,9 +2117,30 @@ function cityTex(night){const k=night?'n':'d';if(_city[k])return _city[k];const 
   else{for(let i=0;i<46;i++){const tx=R()*W,tr=14+R()*24;x.fillStyle=R()<.5?'#7aa067':'#6a9259';x.beginPath();x.arc(tx,H-tr*.55,tr,0,7);x.fill()}}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return _city[k]=t}
 function cityAt(g,e,a,b,C,y0=.85){const len=b-a+.6,ht=2.15-y0,out=(e.ax==='h'?Math.sign(e.c-C.cz):Math.sign(e.c-C.cx))||1,mid=(a+b)/2,off=e.c+out*.35;
-  const t=cityTex(C.night).clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.x=len/5;t.offset.x=((mid*.37)%1+1)%1;
+  shutterAt(g,e,a,b,C,y0,out);
+  const px=e.ax==='h'?mid:e.c+out*.7,py=e.ax==='h'?e.c+out*.7:mid,inner=(C.rooms||[]).some(r=>!r.open&&!/^(balcony|yard|patio|gravel|parking)$/.test(r.type)&&px>r.x&&px<r.x+r.w&&py>r.y&&py<r.y+r.h);
+  const t=(inner?innerTex(C.night):cityTex(C.night)).clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.x=len/5;t.offset.x=((mid*.37)%1+1)%1;
   const m=new THREE.Mesh(new THREE.PlaneGeometry(len,ht),new THREE.MeshBasicMaterial({map:t}));m.userData.own=m.userData.ownMap=true;
   if(e.ax==='h'){m.position.set(mid,y0+ht/2,off);m.rotation.y=out<0?0:Math.PI}else{m.position.set(off,y0+ht/2,mid);m.rotation.y=out<0?Math.PI/2:-Math.PI/2}g.add(m)}
+/* through a window into another room of the house: a soft, warm interior instead of the city */
+const _inner={};
+function innerTex(night){const k=night?'n':'d';if(_inner[k])return _inner[k];const W=512,H=256,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);if(night){g.addColorStop(0,'#3a3128');g.addColorStop(.7,'#56473a');g.addColorStop(1,'#2e2620')}else{g.addColorStop(0,'#ece5da');g.addColorStop(.7,'#e2d8ca');g.addColorStop(1,'#b89a7a')}x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=night?'rgba(255,200,130,.18)':'rgba(255,255,255,.35)';x.fillRect(W*.12,H*.08,W*.22,H*.62);x.fillRect(W*.62,H*.08,W*.26,H*.62);
+  x.fillStyle=night?'#241d18':'#a88a6c';x.fillRect(0,H*.84,W,H*.16);x.fillStyle=night?'rgba(0,0,0,.35)':'rgba(90,70,50,.25)';x.fillRect(W*.4,H*.5,W*.16,H*.34);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return _inner[k]=t}
+/* a roller shutter or curtain in front of a window, as closed as its device says */
+let _slat=null;
+function slatTex(){if(_slat)return _slat;const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.fillStyle='#d9d6cf';x.fillRect(0,0,64,64);
+  for(let y=0;y<64;y+=8){const g=x.createLinearGradient(0,y,0,y+8);g.addColorStop(0,'#f1eee8');g.addColorStop(.75,'#cfcac1');g.addColorStop(1,'#a9a399');x.fillStyle=g;x.fillRect(0,y,64,8)}
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;return _slat=t}
+function shutterAt(g,e,a,b,C,y0,out){const cov=(C.covers||[]);if(!cov.length)return;const mid=(a+b)/2,wx=e.ax==='h'?mid:e.c,wy=e.ax==='h'?e.c:mid;
+  let best=null,bd=3.2;for(const d of cov){const dd=Math.hypot(d.x-wx,d.y-wy);if(dd<bd){bd=dd;best=d}}if(!best)return;
+  const len=b-a,ht=2.1-y0,t=slatTex().clone();t.needsUpdate=true;t.repeat.set(Math.max(1,len/.6),ht/.08);const cur=best.kind==='curtain';
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(len,ht),new THREE.MeshStandardMaterial(cur?{color:'#efe7da',roughness:.95,side:THREE.DoubleSide}:{map:t,roughness:.7,side:THREE.DoubleSide}));m.userData.own=true;m.userData.ownMap=!cur;m.castShadow=true;
+  const off=e.c+out*(cur?-.12:.13);if(e.ax==='h'){m.position.set(mid,y0+ht/2,off)}else{m.position.set(off,y0+ht/2,mid);m.rotation.y=Math.PI/2}
+  m.userData.shut={d:best,top:y0+ht,ht};shutApply(m);g.add(m)}
+function shutApply(m){const S=m.userData.shut,f=shutOf(S.d);m.visible=f>.02;m.scale.y=Math.max(.02,f);m.position.y=S.top-S.ht*Math.max(.02,f)/2;if(m.material.map)m.material.map.repeat.y=S.ht*Math.max(.02,f)/.08}
 /* a woven rug: border bands and fibres, tinted by the rug colour */
 const _rugC=new Map();
 function rugTex(w,d){const k=w.toFixed(2)+'x'+d.toFixed(2);let c=_rugC.get(k);
@@ -2223,7 +2246,7 @@ function buildFloor(fl,P,o){_glassView=o.city?(o.city.night?'n':'d'):null;
     if(o.city&&!y0&&GLASS_DOORS.has(it.kind)){const r=(((it.rot||0)%180)+180)%180,cx=it.x+it.w/2,cz=it.y+it.h/2,e=r===0?{ax:'h',c:cz}:{ax:'v',c:cx},a=(r===0?cx:cz)-it.w/2,k=o.skip,B=k&&k.b,nr=(v,w)=>Math.abs(v-w)<.25;
       if(!(B&&(e.ax==='h'?(k.z0&&nr(e.c,B.z0))||(k.z1&&nr(e.c,B.z1)):(k.x0&&nr(e.c,B.x0))||(k.x1&&nr(e.c,B.x1)))))cityAt(g,e,a,a+it.w,o.city,.03)}}
   if(o.devices){const dy=o.full?1.6:1.4;
-    for(const d of fl.devices){const k=DEV[d.kind],on=ON.has(d.id),b=btnOf(d),t=ui.focus?devDot(d,on):devTex(d,on),sz0={s:.42,m:.52,l:.68}[b.size]*(ui.focus?.85:1),sz=sz0*(o.sel===d.id?1.3:1);
+    for(const d of fl.devices){const k=DEV[d.kind],on=ON.has(d.id),b=btnOf(d),t=ui.focus?devDot(d,on):devTex(d,on),sz0={s:.42,m:.52,l:.68}[b.size]*(ui.focus?1.3:1),sz=sz0*(o.sel===d.id?1.3:1);
       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t.tex,transparent:true,opacity:ui.focus?1:b.op,depthTest:!ui.focus}));sp.renderOrder=10;sp.scale.set(sz*t.w,sz*t.h,1);sp.position.set(d.x,dy,d.y);sp.userData.id=d.id;sp.userData.own=true;const live=sp.userData.live={d,fl,sz:sz0,dot:!!ui.focus};g.add(sp);
       const ring=mesh(new THREE.CircleGeometry(.16,24),mat(b.color,{opacity:.55*b.op}),false);ring.rotation.x=-Math.PI/2;ring.position.set(d.x,.025,d.y);ring.visible=!ui.focus;g.add(ring);
       const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(d.x,.03,d.y),new THREE.Vector3(d.x,dy-.25,d.y)]),new THREE.LineBasicMaterial({color:b.color,transparent:true,opacity:.6*b.op}));ln.userData.own=true;ln.visible=!ui.focus;g.add(ln);
@@ -2267,9 +2290,11 @@ function ensure3D(){
   new ResizeObserver(size3D).observe($('#v3'));
   let down=null;const el=V.r.domElement;
   const pts=new Set();let multi=false;
-  el.addEventListener('pointerdown',e=>{pts.add(e.pointerId);if(pts.size>1)multi=true;else multi=false;down={x:e.clientX,y:e.clientY,t:Date.now()}});
-  el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);down=null});
-  el.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(down&&!multi&&pts.size===0&&Date.now()-down.t<600&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<(e.pointerType==='touch'?10:5))pick3D(e);if(!pts.size)down=null});
+  el.addEventListener('pointerdown',e=>{pts.add(e.pointerId);if(pts.size>1)multi=true;else multi=false;down={x:e.clientX,y:e.clientY,t:Date.now()};clearTimeout(V.dgT);
+    if(ui.focus&&pts.size===1&&!(wallOn()&&!W().control)){const h=rfDotAt(e);if(h)V.dgT=setTimeout(()=>{if(!down||multi)return;V.drag={sp:h,id:e.pointerId,ctl:V.ctl.enabled};V.ctl.enabled=false;h.userData.big=1;h.scale.multiplyScalar(1.4);rfPopClose();draw3D();flash(T('Drag the button to its place, then let go'))},420)}});
+  el.addEventListener('pointermove',e=>{if(down&&!V.drag&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8)clearTimeout(V.dgT);if(V.drag&&e.pointerId===V.drag.id)rfDragMove(e)});
+  el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);down=null;clearTimeout(V.dgT);if(V.drag)rfDragEnd()});
+  el.addEventListener('pointerup',e=>{pts.delete(e.pointerId);clearTimeout(V.dgT);if(V.drag){rfDragEnd();down=null;return}if(down&&!multi&&pts.size===0&&Date.now()-down.t<600&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<(e.pointerType==='touch'?10:5))pick3D(e);if(!pts.size)down=null});
   return true}
 function size3D(){if(!V.r)return;const b=$('#v3').getBoundingClientRect();if(!b.width||!b.height)return;const k=b.width+'x'+b.height+'@'+V.r.getPixelRatio();if(V.szk!==k){V.szk=k;V.r.setSize(b.width,b.height);fxSize()}const kc=b.width+'x'+b.height,re=V.szc&&V.szc!==kc;V.szc=kc;V.cam.aspect=b.width/b.height;voApply();draw3D();
   if(re&&ui.focus&&!V.fly){const r=rfRoom();if(r){const p=rfPose(r,true);V.cam.position.copy(p.pos);V.ctl.target.copy(p.tgt);V.vo=p.vo;voApply();V.ctl.update()}}}
@@ -2296,7 +2321,7 @@ function lampPool(build){const lamps=[];V.root.traverse(x=>{const L=x.userData.l
   if(build){V.pool=[];let all=0;if(ui.focus)V.root.traverse(x=>{const L=x.userData.live;if(L&&L.lamp)all++});const c=Math.max(lamps.length,Math.min(all,12)),n=c?Math.ceil(c/4)*4:0;for(let i=0;i<n;i++){const pl=new THREE.PointLight(0xffffff,0,ui.night?8:6,2);pl.userData.lin=1;if(i<2&&ui.focus&&V.fstage==='done'&&phOn()){pl.castShadow=true;pl.shadow.mapSize.set(512,512);pl.shadow.bias=-.004;pl.shadow.normalBias=.02;pl.shadow.camera.near=.05;pl.shadow.camera.far=8}V.pool.push(pl);V.root.add(pl)}}
   if(lamps.length>V.pool.length)return false;
   V.pool.forEach((pl,i)=>{const L=lamps[i];if(!L){pl.intensity=0;return}pl.intensity=(ui.night?2.6:1.5)*briOf(L.d);pl.color.set(L.lc).convertSRGBToLinear();pl.position.copy(L.g.localToWorld(L.lpos.clone()))});return true}
-function live3D(){const fl=cur();V.root.traverse(x=>{const L=x.userData.live;if(!L)return;const on=ON.has(L.d.id),t=(L.dot?devDot:devTex)(L.d,on),sz=L.sz*(L.fl===fl&&ui.sel===L.d.id?1.3:1);
+function live3D(){const fl=cur();V.root.traverse(x=>{if(x.userData.shut)shutApply(x);const L=x.userData.live;if(!L)return;const on=ON.has(L.d.id),t=(L.dot?devDot:devTex)(L.d,on),sz=L.sz*(L.fl===fl&&ui.sel===L.d.id?1.3:1);
     if(x.material.map!==t.tex){x.material.map=t.tex;x.material.needsUpdate=true}x.scale.set(sz*t.w,sz*t.h,1);if(L.gl){L.gl.visible=on;L.gl.material.opacity=(ui.night?1:.8)*Math.sqrt(briOf(L.d))}if(L.halo){L.halo.visible=on;L.halo.material.opacity=(ui.night?.95:.7)*Math.sqrt(briOf(L.d))}});
   if(!lampPool(false)){V.sig=null;return render3DView()}
   {const lk=phLampKey();if(lk!==PHO.lk){PHO.lk=lk;if(!phRelight())PHO.dirty=true;V.r.shadowMap.needsUpdate=true}}
@@ -2312,7 +2337,7 @@ function render3DView(reset){
   V.root=new THREE.Group();
   const dio=foc&&V.fstage==='done'&&rfDio(foc);
   const dress=dio?dressRoom(foc,dio):null;if(dress&&dress.items.length)dio.fl={...dio.fl,items:dio.fl.items.concat(dress.items)};
-  if(dio){const g=buildFloor(dio.fl,P,{full:true,labels:false,area:false,devices:wallOn()?W().devices:true,sel:ui.sel,fromAbove:false,skip:dio.skip,city:{cx:(foc.box.x0+foc.box.x1)/2,cz:(foc.box.z0+foc.box.z1)/2,night:ui.night}});if(dress)artAt(g,dress.art);g.userData.floor=ui.floor;V.root.add(g)}
+  if(dio){const g=buildFloor(dio.fl,P,{full:true,labels:false,area:false,devices:wallOn()?W().devices:true,sel:ui.sel,fromAbove:false,skip:dio.skip,city:{cx:(foc.box.x0+foc.box.x1)/2,cz:(foc.box.z0+foc.box.z1)/2,night:ui.night,rooms:foc.fl.rooms,covers:dio.fl.devices.filter(d=>d.kind==='cover'||d.kind==='curtain')}});if(dress)artAt(g,dress.art);g.userData.floor=ui.floor;V.root.add(g)}
   else{let elev=0;idx.forEach((fi,j)=>{const g=buildFloor(doc.floors[fi],P,{full,labels:wallOn()?W().labels:true,area:wallOn()?W().area:true,devices:wallOn()?W().devices:true,sel:fi===ui.floor?ui.sel:null,fromAbove:!idx.includes(fi+1)});g.position.y=elev+(ui.explode?j*2.6:0);elev+=lvlOf(doc.floors[fi]);g.userData.floor=fi;V.root.add(g)})}
   V.scene.add(V.root);V.root.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(V.root);
@@ -2329,7 +2354,7 @@ function render3DView(reset){
   if(dio){/* lamp glow stays inside the room, never on the backdrop */const b=foc.box,m=.06,pl=V.gclip||(V.gclip=[0,1,2,3].map(()=>new THREE.Plane()));pl[0].setComponents(1,0,0,-(b.x0-m));pl[1].setComponents(-1,0,0,b.x1+m);pl[2].setComponents(0,0,1,-(b.z0-m));pl[3].setComponents(0,0,-1,b.z1+m);
     V.r.localClippingEnabled=true;V.root.traverse(x=>{const L=x.userData.live;if(L&&L.lamp)for(const o of[L.gl,L.halo])if(o){o.material.clippingPlanes=pl;o.material.needsUpdate=true}})}
   V.r.shadowMap.needsUpdate=true;V.home=box;
-  const key=all?'all':String(ui.floor);if(reset||V.key!==key){V.key=key;frame3D(box)}
+  const key=all?'all':String(ui.floor);if(reset||V.key!==key){V.key=key;if(dio){V.home=box;const p=rfPose(foc);cancelAnimationFrame(V.fly);V.fly=0;V.ctl.target.copy(p.tgt);V.cam.position.copy(p.pos);V.vo=p.vo;voApply();V.ctl.update()}else frame3D(box)}
   size3D();draw3D();rfUI();
 }
 function pick3D(e){
@@ -2549,7 +2574,7 @@ function phQuad(){if(PHO.sc)return;PHO.sc=new THREE.Scene();PHO.oc=new THREE.Ort
 function phOutU(){const o=PHO.out.uniforms;o.a.value=PHO.a.texture;o.b.value=PHO.q.texture;o.v.value=ui.focus&&!wallTheme()?.22:.1;o.k.value=ui.night?.7:.45;o.warm.value=ui.night?1:0}
 function phPass(m,to){PHO.m.material=m;V.r.setRenderTarget(to);V.r.render(PHO.sc,PHO.oc)}
 function phCamKey(){const c=V.cam;c.updateMatrixWorld();let k=PHO.w+'x'+PHO.h;for(const v of c.matrixWorld.elements)k+=','+v.toFixed(4);for(const v of c.projectionMatrix.elements)k+=','+v.toFixed(4);return k}
-function phLampKey(){return(V.pool||[]).map(p=>p.intensity.toFixed(2)+p.color.getHexString()).join()}
+function phLampKey(){let sh='';if(V.root)V.root.traverse(x=>{if(x.userData.shut)sh+=x.scale.y.toFixed(2)});return(V.pool||[]).map(p=>p.intensity.toFixed(2)+p.color.getHexString()).join()+sh}
 /* the sky light: a sun-like light whose direction moves around the dome on every pass. Off (0) in the live view */
 function phSky(){V.sky=null;if(!phOn())return;const s=new THREE.DirectionalLight(ui.night?0x8090c0:0xfff8ee,0);s.castShadow=true;const m=ui.focus?2048:HQ?2048:1024;s.shadow.mapSize.set(m,m);s.shadow.bias=-.0015;s.shadow.normalBias=.05;
   V.scene.add(s,s.target);V.lights.push(s,s.target);V.sky=s}
@@ -2668,7 +2693,7 @@ function TNen(raw){const pm=raw.match(/^([^֐-׿A-Za-z]*)(.*?)([^֐-׿A-Za-z0-9]
 const T=s=>isHe()?(HE[s]??s):s;
 /* ---------- Room focus: tap a room and the camera flies to it at the best angle to use it. The rest of the house is cut away
    (the two walls facing you are opened like a doll's house), and a panel shows the room's devices. Nothing in the design changes ---------- */
-Object.assign(HE,{'Whole floor':'כל הקומה','Back to the whole floor':'חזרה לכל הקומה','Show or hide the room list':'הצגה או הסתרה של רשימת החדרים','No devices in this room yet':'אין עדיין מכשירים בחדר הזה','Lights':'אורות','Save photo':'שמירת תמונה','Show camera':'הצגת מצלמה','More':'עוד','On / off':'הפעלה / כיבוי'});
+Object.assign(HE,{'Whole floor':'כל הקומה','Back to the whole floor':'חזרה לכל הקומה','Show or hide the room list':'הצגה או הסתרה של רשימת החדרים','No devices in this room yet':'אין עדיין מכשירים בחדר הזה','Lights':'אורות','Save photo':'שמירת תמונה','Show camera':'הצגת מצלמה','Open':'פתיחה','Fully open':'פתוח','Close':'סגירה','Closed':'סגור','open':'פתוח','Drag the button to its place, then let go':'גררו את הכפתור למקום ועזבו','More':'עוד','On / off':'הפעלה / כיבוי'});
 function rfList(){const cfg=RV(),hr=new Set(isView()?cfg.hideRooms:[]);return roomsData().map(x=>({...x,rooms:x.rooms.map((o,i)=>({...o,i})).filter(o=>!hr.has(o.r.id))}))}
 function rfRoom(){const f=ui.focus;if(!f)return null;if(ui.view!=='3d'||ui.v3all||f.fi!==ui.floor){rfDrop();return null}
   const d=roomsData()[f.fi],e=d&&d.rooms.find(x=>rvKey(x.r)===f.key);if(!e){rfDrop();return null}
@@ -2699,10 +2724,10 @@ function rfSafe(){const C=V.r.domElement.getBoundingClientRect(),ins={l:0,r:0,t:
   const els=[...$('#v3').children].filter(x=>x.tagName!=='CANVAS'&&x.id!=='v3err'),wz=WALL.on?[...document.querySelectorAll('#wall .wz,#wallBar')]:[$('#hint')];
   for(const el of[...els,...wz]){if(el.hidden||getComputedStyle(el).display==='none')continue;const R=el.getBoundingClientRect();if(R.width<4||R.height<4)continue;
     if(R.right<=C.left||R.left>=C.right||R.bottom<=C.top||R.top>=C.bottom)continue;
-    const cost={l:R.right-C.left,r:C.right-R.left,t:R.bottom-C.top,b:C.bottom-R.top},wide=R.width>C.width*.6,tall=R.height>C.height*.6,ks=Object.keys(cost).filter(z=>wide&&!tall?z==='t'||z==='b':tall&&!wide?z==='l'||z==='r':true),k=ks.reduce((a,z)=>cost[z]<cost[a]?z:a);ins[k]=Math.max(ins[k],cost[k])}
+    const cost={l:R.right-C.left,r:C.right-R.left,t:R.bottom-C.top,b:C.bottom-R.top},wide=R.width>C.width*.6,tall=R.height>C.height*.6,ks=Object.keys(cost).filter(z=>wide&&!tall?z==='t'||z==='b':tall&&!wide?z==='l'||z==='r':true),ar={l:C.height,r:C.height,t:C.width,b:C.width},k=ks.reduce((a,z)=>cost[z]*ar[z]<cost[a]*ar[a]?z:a);ins[k]=Math.max(ins[k],cost[k])}
   if(C.width-ins.l-ins.r<C.width*.38){const s=C.width*.62/(ins.l+ins.r);ins.l*=s;ins.r*=s}
   if(C.height-ins.t-ins.b<C.height*.38){const s=C.height*.62/(ins.t+ins.b);ins.t*=s;ins.b*=s}
-  const pad=Math.max(12,Math.min(C.width,C.height)*.04);
+  const pad=Math.max(8,Math.min(C.width,C.height)*.022);
   return{x:ins.l+pad,y:ins.t+pad,w:Math.max(40,C.width-ins.l-ins.r-2*pad),h:Math.max(40,C.height-ins.t-ins.b-2*pad),W:C.width||1,H:C.height||1}}
 /* the camera spot that shows the whole room as big as possible inside the free part of the view, from a corner, looking down */
 /* the best of the four corner views: the TV, sofa, bed, desk and kitchen face you, nothing hides behind them */
@@ -2766,7 +2791,7 @@ function rfUI(){const nav=$('#rfnav'),pn=$('#rfp');if(!nav)return;const on=ui.vi
   nav.dir=he?'rtl':'';if(nav.dataset.h!==h){const st=(nav.querySelector('.rfl')||{}).scrollTop||0;nav.innerHTML=h;nav.dataset.h=h;const l=nav.querySelector('.rfl');if(l)l.scrollTop=st}
   {const l=nav.querySelector('.rfl'),o=l&&l.querySelector('.rfi.on'),k=e?e.fi+'|'+rvKey(e.r):'';if(o&&V.rfsk!==k){V.rfsk=k;if(l.scrollWidth>l.clientWidth+4){const lb=l.getBoundingClientRect(),ob=o.getBoundingClientRect();if(ob.left<lb.left||ob.right>lb.right)l.scrollLeft+=ob.left-lb.left-(lb.width-ob.width)/2}}}
   if(!e){pn.hidden=true;rfPopClose();rfPlace();return}
-  rfPopSync();
+  V.lastRoom={fi:ui.focus.fi,key:ui.focus.key};rfPopSync();
   const hd=new Set(isView()?RV().hide:[]),devs=e.devs.filter(d=>!hd.has(d.id)),ls=devs.filter(isLamp),lit=ls.filter(d=>ON.has(d.id)).length,
     sens=ha.on?devs.filter(d=>d.kind==='temp'||d.kind==='humidity'):[],rest=devs.filter(d=>!sens.includes(d)),area=e.parts.reduce((a,x)=>a+groupArea(e.fl,x),0);
   const sv=sens.map(d=>{const s=haState(d);return s&&s.state!=='unavailable'&&s.state!=='unknown'?`<span>${DEV[d.kind].emoji} ${esc(s.state)}${d.kind==='temp'?'°':'%'}</span>`:''}).join('');
@@ -2777,17 +2802,33 @@ function rfUI(){const nav=$('#rfnav'),pn=$('#rfp');if(!nav)return;const on=ui.vi
     (phOn()&&PHO.n&&!PHO.raf?`<button class="rfpl rfsh" data-rf="shot">📸 ${T('Save photo')} <b>⬇</b></button>`:'')+
     (rest.length?`<div class="dgrid">${rest.map(tile).join('')}</div>`:`<p class="rfpn">${T('No devices in this room yet')}</p>`);
   pn.hidden=false;pn.dir=he?'rtl':'';if(pn.dataset.h!==ph){const st=pn.scrollTop;pn.innerHTML=ph;pn.dataset.h=ph;pn.scrollTop=st}rfPlace()}
+/* ---------- moving a device button inside a focused room (hold, then drag) ---------- */
+function rfRay(e){const b=V.r.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),V.cam);return rc}
+function rfDotAt(e){const rc=rfRay(e),sps=[];V.root.traverse(x=>{if(x.isSprite&&x.userData.live&&x.visible)sps.push(x)});const h=rc.intersectObjects(sps,false)[0];return h?h.object:null}
+function rfDragMove(e){const sp=V.drag.sp,wp=sp.getWorldPosition(new THREE.Vector3()),rc=rfRay(e),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-wp.y),hit=new THREE.Vector3();if(!rc.ray.intersectPlane(pl,hit))return;
+  const e2=rfRoom(),b=e2&&e2.box;if(b){hit.x=clamp(hit.x,b.x0+.15,b.x1-.15);hit.z=clamp(hit.z,b.z0+.15,b.z1-.15)}const lp=sp.parent.worldToLocal(hit.clone());sp.position.x=lp.x;sp.position.z=lp.z;V.drag.moved=1;draw3D()}
+function rfDragEnd(){const{sp,ctl,moved}=V.drag;V.drag=null;V.ctl.enabled=ctl;if(sp.userData.big){sp.userData.big=0;sp.scale.multiplyScalar(1/1.4)}if(!moved){draw3D();return}
+  const L=sp.userData.live,d=L.d,b0=snap0();d.x=n(sp.position.x);d.y=n(sp.position.z);
+  if(L.lpos){L.lpos.x=d.x;L.lpos.z=d.y}if(L.gl)L.gl.position.set(d.x,L.gl.position.y,d.y);if(L.halo)L.halo.position.set(d.x,L.halo.position.y,d.y);
+  commit(b0);V.sig=sig3D();renderPlan();live3D();PHO.dirty=true;draw3D()}
 /* ---------- a small control card next to a device dot in a focused room ---------- */
-const BRI={};
+const BRI={},CPOS={};
+/* how closed a shutter or curtain is: 0 open … 1 closed (Home Assistant's position when it has one) */
+function shutOf(d){const s=ha.on&&haState(d);if(s){const p=s.attributes&&s.attributes.current_position;if(p!=null)return 1-p/100;return s.state==='closed'?1:0}if(CPOS[d.id]!=null)return 1-CPOS[d.id]/100;return 0}
+function coverSet(d,a){const pos=a==='open'?100:a==='close'?0:typeof a==='number'?a:null;
+  if(ha.on&&validEntity(d)){const sv=a==='open'?'open_cover':a==='close'?'close_cover':a==='stop'?'stop_cover':'set_cover_position';hass().callService('cover',sv,sv==='set_cover_position'?{entity_id:d.entity,position:pos}:{entity_id:d.entity}).catch(err=>flash(`${d.name}: ${err.message||'Home Assistant refused'}`))}
+  else if(pos!=null){CPOS[d.id]=pos;pos>0?ON.add(d.id):ON.delete(d.id)}
+  if(pos!=null||!ha.on){live3D();rfPopSync()}}
 function briOf(d){const s=ha.on&&haState(d);if(s&&s.attributes&&s.attributes.brightness)return Math.max(.08,s.attributes.brightness/255);return BRI[d.id]==null?1:Math.max(.08,BRI[d.id])}
 function rfPopClose(){const p=$('#rfpop');if(p&&!p.hidden){p.hidden=true;p.dataset.id='';p.dataset.h=''}}
 function rfPopOpen(d){const p=$('#rfpop');if(!p)return;if(p.dataset.id===d.id&&!p.hidden){rfPopClose();return}p.dataset.id=d.id;p.dataset.h='';p.hidden=false;rfPopSync(true)}
 function rfPopSync(anim){const p=$('#rfpop');if(!p||p.hidden)return;const d=doc.floors.flatMap(f=>f.devices).find(x=>x.id===p.dataset.id),e=rfRoom();
   if(!d||!e||!e.devs.includes(d)){rfPopClose();return}
-  const k=DEV[d.kind],on=ON.has(d.id),lamp=isLamp(d),tg=k.tap==='toggle',cam=ha.on&&(d.kind==='camera'||d.kind==='doorbell')&&stOf(d.entity),pct=Math.round(briOf(d)*100);
-  const h=`<div class="pt${on?' on':''}"><i>${k.emoji}</i><div><b>${esc(TN(devShort(d,e.r)))}</b><small>${esc(stT(devState(d)))}</small></div>${tg?`<button class="sw${on?' on':''}" data-pop="t" aria-label="${T('On / off')}"><span></span></button>`:''}</div>`+
+  const k=DEV[d.kind],on=ON.has(d.id),lamp=isLamp(d),tg=k.tap==='toggle',cov=k.domain==='cover'&&d.kind!=='gate'&&d.kind!=='pool_cover',cp=Math.round((1-shutOf(d))*100),cam=ha.on&&(d.kind==='camera'||d.kind==='doorbell')&&stOf(d.entity),pct=Math.round(briOf(d)*100);
+  const h=`<div class="pt${on?' on':''}"><i>${k.emoji}</i><div><b>${esc(TN(devShort(d,e.r)))}</b><small>${cov?(cp>=98?T('Fully open'):cp<=2?T('Closed'):cp+'% '+T('open')):esc(stT(devState(d)))}</small></div>${tg?`<button class="sw${on?' on':''}" data-pop="t" aria-label="${T('On / off')}"><span></span></button>`:''}</div>`+
+    (cov?`<div class="pc"><button data-pop="open">▲ ${T('Open')}</button><button data-pop="stop">■</button><button data-pop="close">▼ ${T('Close')}</button></div><div class="pb"><span>🪟</span><input type="range" min="0" max="100" step="5" value="${cp}" data-pop="cp"><em>${cp}%</em></div>`:'')+
     (lamp?`<div class="pb"><span>☀</span><input type="range" min="5" max="100" step="1" value="${pct}" data-pop="b"><em>${pct}%</em></div>`:'')+
-    (cam?`<button class="pk" data-pop="cam">📹 ${T('Show camera')}</button>`:!tg&&ha.on&&validEntity(d)?`<button class="pk" data-pop="more">${T('More')} ›</button>`:'');
+    (cam?`<button class="pk" data-pop="cam">📹 ${T('Show camera')}</button>`:!tg&&!cov&&ha.on&&validEntity(d)?`<button class="pk" data-pop="more">${T('More')} ›</button>`:'');
   if(p.dataset.h!==h){const r=p.querySelector('[data-pop="b"]');if(V.popDrag&&r){const t=document.createElement('div');t.innerHTML=h;p.querySelector('.pt').replaceWith(t.querySelector('.pt'))}else p.innerHTML=h;p.dataset.h=h}
   p.dir=isHe()?'rtl':'';p.classList.toggle('in',!!anim);rfPopPlace()}
 function rfPopPlace(){const p=$('#rfpop');if(!p||p.hidden||!V.cam)return;let sp=null;V.root.traverse(x=>{if(x.isSprite&&x.userData.live&&x.userData.id===p.dataset.id)sp=x});if(!sp)return;
@@ -2795,8 +2836,10 @@ function rfPopPlace(){const p=$('#rfpop');if(!p||p.hidden||!V.cam)return;let sp=
     W=p.offsetWidth||220,Hh=p.offsetHeight||90,gap=26,right=x+gap+W<C.width-8&&!(C.width>700&&!$('#rfp').hidden&&x+gap+W>$('#rfp').getBoundingClientRect().left-C.left-8)||x-gap-W<8;
   const lx=right?x+gap:x-gap-W,cl=Math.min(Math.max(8,lx),C.width-W-8);p.classList.toggle('l',!right);p.classList.toggle('na',Math.abs(cl-lx)>2);p.style.left=Math.round(cl)+'px';p.style.top=Math.round(Math.abs(cl-lx)>2?Math.min(y+22,C.height-Hh-8):Math.min(Math.max(8,y-Hh/2),C.height-Hh-8))+'px';p.style.setProperty('--ay',Math.round(y-Math.min(Math.max(8,y-Hh/2),C.height-Hh-8))+'px')}
 $('#rfpop').addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(!b)return;const p=$('#rfpop'),d=doc.floors.flatMap(f=>f.devices).find(x=>x.id===p.dataset.id);if(!d)return;const a=b.dataset.pop;
+  if(a==='open'||a==='close'||a==='stop'){coverSet(d,a);return}
   if(a==='t'){toggleDev(d);renderAll()}else if(a==='cam')camOpen(d.entity,d.name);else if(a==='more')haMore(d.entity)});
-$('#rfpop').addEventListener('input',e=>{const r=e.target.closest('[data-pop="b"]');if(!r)return;const p=$('#rfpop'),d=doc.floors.flatMap(f=>f.devices).find(x=>x.id===p.dataset.id);if(!d)return;const v=+r.value;
+$('#rfpop').addEventListener('input',e=>{const c=e.target.closest('[data-pop="cp"]');if(c){const p=$('#rfpop'),d=doc.floors.flatMap(f=>f.devices).find(x=>x.id===p.dataset.id);if(!d)return;c.nextElementSibling.textContent=c.value+'%';clearTimeout(V.cpT);V.cpT=setTimeout(()=>coverSet(d,+c.value),ha.on?300:40);return}
+  const r=e.target.closest('[data-pop="b"]');if(!r)return;const p=$('#rfpop'),d=doc.floors.flatMap(f=>f.devices).find(x=>x.id===p.dataset.id);if(!d)return;const v=+r.value;
   r.nextElementSibling.textContent=v+'%';BRI[d.id]=v/100;if(!ON.has(d.id)&&!ha.on)ON.add(d.id);clearTimeout(V.briT);V.briT=setTimeout(()=>{if(ha.on&&validEntity(d))hass().callService('light','turn_on',{entity_id:d.entity,brightness_pct:v}).catch(err=>flash(`${d.name}: ${err.message||'Home Assistant refused'}`));live3D()},ha.on?250:60)});
 $('#rfpop').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('[data-pop="b"]'))V.popDrag=true});addEventListener('pointerup',()=>{if(V.popDrag){V.popDrag=false;setTimeout(rfPopSync,80)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')rfPopClose()});
@@ -2809,7 +2852,7 @@ function rfPlace(){const nav=$('#rfnav'),pn=$('#rfp'),C=$('#v3').getBoundingClie
   pn.style.top=(tr+m)+'px';pn.style.maxHeight=`calc(100% - ${tr+Math.max(br,bot)+2*m}px)`}
 $('#v3').addEventListener('click',e=>{const d=e.target.closest('[data-rfd]');
   if(d){const dv=doc.floors.flatMap(f=>f.devices).find(x=>x.id===d.dataset.rfd);if(!dv)return;
-    if(ha.on&&(dv.kind==='camera'||dv.kind==='doorbell')&&stOf(dv.entity)){camOpen(dv.entity,dv.name);return}toggleDev(dv);renderAll();return}
+    if(ha.on&&(dv.kind==='camera'||dv.kind==='doorbell')&&stOf(dv.entity)){camOpen(dv.entity,dv.name);return}if(dv.kind==='cover'||dv.kind==='curtain'){rfPopOpen(dv);return}toggleDev(dv);renderAll();return}
   const b=e.target.closest('[data-rf]');if(!b)return;const a=b.dataset.rf;
   if(a==='toggle'){let o=true;try{o=localStorage.getItem(KEY+'-rfnav')!=='0';localStorage.setItem(KEY+'-rfnav',o?'0':'1')}catch(err){}$('#rfnav').dataset.h='';rfUI();if(ui.focus){const r=rfRoom();if(r)rfFly(rfPose(r,true),null,400)}return}
   if(a==='home'){if(ui.focus)rfExit();else if(ui.v3all){ui.v3all=false;renderAll()}return}

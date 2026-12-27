@@ -26,7 +26,7 @@ swap("const KEY='ha-floor-designer-v1'", "const KEY='home3d-studio-v1'")
 swap('<div class="brand"><b>🏠 Floor Designer</b><small>for Home Assistant</small></div>',
      '<a class="brand" href="../" style="color:inherit;text-decoration:none" title="Back to Home 3D Studio">'
      '<b>🏠 Home 3D Studio</b><small>Design your home</small></a>')
-swap("</head>", "<style>#exportBtn,#wallBtn{display:none!important}</style>\n</head>")
+swap("</head>", "<style>#exportBtn{display:none!important}</style>\n</head>")
 
 # HD quality lives in the designer itself (✨ HD button, off by default in Home Assistant). The Studio starts with it on.
 swap("const HD_DEF=false;", "const HD_DEF=true;")
