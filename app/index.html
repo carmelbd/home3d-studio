@@ -2129,6 +2129,55 @@ function rugTex(w,d){const k=w.toFixed(2)+'x'+d.toFixed(2);let c=_rugC.get(k);
     x.strokeStyle='rgba(120,104,88,.13)';x.lineWidth=1.2;const st=.22*pm,i0=.2*pm;for(let y=i0;y<H-i0;y+=st)for(let X=i0;X<W-i0;X+=st){x.beginPath();x.moveTo(X+st/2,y);x.lineTo(X+st,y+st/2);x.lineTo(X+st/2,y+st);x.lineTo(X,y+st/2);x.closePath();x.stroke()}
     _rugC.set(k,c)}
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+/* ---------- dressing: a few tasteful extras in a focused room, only in the picture (never saved into the design) ---------- */
+const DRESS={living:1,dining:1,bedroom:1,kids:1,office:1,hallway:1};
+function dressRoom(e,dio){const out={items:[],art:[]},t=e.r&&e.r.type;if(!DRESS[t])return out;
+  const b=e.box,k=dio.skip,its=dio.fl.items,rooms=dio.fl.rooms,ops=its.filter(it=>FURN[it.kind]&&FURN[it.kind].wall);let n=0;
+  const rect=it=>{const a=(it.rot||0)*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a)),w=it.w*c+it.h*s,h=it.w*s+it.h*c,cx=it.x+it.w/2,cy=it.y+it.h/2;return{x0:cx-w/2,x1:cx+w/2,y0:cy-h/2,y1:cy+h/2}};
+  const inside=(x,y)=>rooms.some(r=>x>=r.x+.04&&x<=r.x+r.w-.04&&y>=r.y+.04&&y<=r.y+r.h-.04),inRect=R=>inside(R.x0,R.y0)&&inside(R.x1,R.y0)&&inside(R.x0,R.y1)&&inside(R.x1,R.y1);
+  const solid=()=>its.filter(it=>it.kind!=='rug'&&it.kind!=='gym_mat'&&!(FURN[it.kind]&&FURN[it.kind].wall)&&!it.z).concat(out.items.filter(x=>x.kind!=='rug'));
+  const hit=(R,list,m)=>list.some(it=>{const r=rect(it);return r.x0<R.x1+m&&r.x1>R.x0-m&&r.y0<R.y1+m&&r.y1>R.y0-m});
+  const free=R=>inRect(R)&&!hit(R,solid(),.04)&&!hit(R,ops,.45);
+  const add=(kind,x,y,w,h,rot,o)=>{const it={id:'auto'+(n++),kind,x:x-w/2,y:y-h/2,w,h,rot:rot||0,o:o||{},auto:true};out.items.push(it);return it};
+  const fwd=it=>{const a=(it.rot||0)*Math.PI/180;return[-Math.sin(a),Math.cos(a)]};
+  const has=re=>its.some(it=>re.test(it.kind));
+  const main=its.find(it=>/^sofa/.test(it.kind))||its.find(it=>/bed_double|bed_single|shell_bed/.test(it.kind))||its.find(it=>it.kind==='desk');
+  /* a rug in front of the sofa, or under the foot of the bed */
+  if(main&&!has(/^rug$/)&&!/desk/.test(main.kind)){const[fx,fy]=fwd(main),cx=main.x+main.w/2,cy=main.y+main.h/2,bed=/bed/.test(main.kind);
+    const off=bed?main.h/2-.2:main.h/2+.8,w=bed?main.w+1:Math.min(2.6,Math.max(1.6,main.w)),h=bed?1.6:1.7;
+    for(const sh of[1,.85,.7]){const x=cx+fx*off*sh,y=cy+fy*off*sh,it={x:x-w/2,y:y-h/2,w,h,rot:main.rot};if(inRect(rect(it))){add('rug',x,y,w,h,main.rot,{color:t==='bedroom'||t==='kids'?'#d9cdbd':'#cbbba5'});break}}}
+  /* a coffee table on the rug in front of the sofa */
+  if(main&&/^sofa/.test(main.kind)&&!has(/coffee_table/)){const[fx,fy]=fwd(main),cx=main.x+main.w/2+fx*(main.h/2+.75),cy=main.y+main.h/2+fy*(main.h/2+.75),w=1.1,h=.6,it={x:cx-w/2,y:cy-h/2,w,h,rot:main.rot};if(free(rect(it)))add('coffee_table',cx,cy,w,h,main.rot)}
+  /* a floor lamp at the end of the sofa */
+  if(main&&/^sofa/.test(main.kind)&&!has(/floor_lamp/)){const a=(main.rot||0)*Math.PI/180,rx=Math.cos(a),ry=Math.sin(a),cx=main.x+main.w/2,cy=main.y+main.h/2,[fx,fy]=fwd(main);
+    for(const sd of[1,-1]){const x=cx+rx*sd*(main.w/2+.3)-fx*main.h*.25,y=cy+ry*sd*(main.w/2+.3)-fy*main.h*.25,R={x0:x-.2,x1:x+.2,y0:y-.2,y1:y+.2};if(free(R)){add('floor_lamp',x,y,.4,.4,0);break}}}
+  /* a tall plant in a free far corner (one in small rooms, two in big ones) */
+  const area=(b.x1-b.x0)*(b.z1-b.z0),want=area>14?2:1;let got=its.filter(it=>/plant|palm|planter|cactus/.test(it.kind)).length;
+  const corners=[[b.x0,b.z0,'x0','z0'],[b.x1,b.z0,'x1','z0'],[b.x0,b.z1,'x0','z1'],[b.x1,b.z1,'x1','z1']].filter(c=>!k[c[2]]&&!k[c[3]]).concat([[b.x0,b.z0,'x0','z0'],[b.x1,b.z0,'x1','z0'],[b.x0,b.z1,'x0','z1'],[b.x1,b.z1,'x1','z1']].filter(c=>!k[c[2]]||!k[c[3]]));
+  for(const[cx0,cz0]of corners){if(got>=want)break;const sx=cx0===b.x0?1:-1,sz=cz0===b.z0?1:-1,x=cx0+sx*.42,y=cz0+sz*.42,R={x0:x-.3,x1:x+.3,y0:y-.3,y1:y+.3};if(free(R)){add('plant_tall',x,y,.6,.6,0);got++}}
+  /* framed art on the far wall behind the sofa or the bed, else on the longest clear far wall */
+  const walls=[['x0',b.x0,b.z0,b.z1],['x1',b.x1,b.z0,b.z1],['z0',b.z0,b.x0,b.x1],['z1',b.z1,b.x0,b.x1]].filter(w=>!k[w[0]]);
+  const clear=(w,a0,a1)=>!ops.some(it=>{const r=rect(it),v=w[0][0]==='x';if(v?Math.abs((r.x0+r.x1)/2-w[1])>.3:Math.abs((r.y0+r.y1)/2-w[1])>.3)return false;const p0=v?r.y0:r.x0,p1=v?r.y1:r.x1;return p0<a1+.15&&p1>a0-.15})&&
+    !its.concat(out.items).some(it=>{if(!/wardrobe|bookshelf|fridge|tall|kitchen|cabinet|shelf|mirror|tv|plant|palm|lamp/.test(it.kind))return false;const r=rect(it),v=w[0][0]==='x';if(v?Math.abs(r.x0-w[1])>.5&&Math.abs(r.x1-w[1])>.5:Math.abs(r.y0-w[1])>.5&&Math.abs(r.y1-w[1])>.5)return false;const p0=v?r.y0:r.x0,p1=v?r.y1:r.x1;return p0<a1&&p1>a0});
+  let placed=false;
+  if(main&&!/desk/.test(main.kind)){const cx=main.x+main.w/2,cy=main.y+main.h/2,[fx,fy]=fwd(main),bx=cx-fx*main.h/2,by=cy-fy*main.h/2;
+    for(const w of walls){const v=w[0][0]==='x',d=v?Math.abs(bx-w[1]):Math.abs(by-w[1]);if(d>.45)continue;const c=v?cy:cx,L=Math.min(main.w*.62,1.5);if(clear(w,c-L/2,c+L/2)){out.art.push({w,c,L,h:/bed/.test(main.kind)?.62:.72,y:/bed/.test(main.kind)?1.45:1.5,s:n++});placed=true}break}}
+  if(!placed)for(const w of walls.sort((p,q)=>(q[3]-q[2])-(p[3]-p[2]))){const m=(w[2]+w[3])/2;for(const off of[0,-.6,.6,-1.1,1.1]){const c=m+off,L=1;if(c-L/2<w[2]+.3||c+L/2>w[3]-.3)continue;if(clear(w,c-L/2,c+L/2)){out.art.push({w,c,L,h:.75,y:1.5,s:n++});placed=true;break}}if(placed)break}
+  return out}
+const _artC={};
+function artTex(seed,night){const key=seed%6;if(_artC[key])return _artC[key];const W=360,H=260,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let s=seed*977+13;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+  const pal=[['#e9e2d5','#c96f4a','#2f4858','#d9a441','#86a59c'],['#f1ece4','#33415c','#e07a5f','#81b29a','#f2cc8f'],['#ece7df','#264653','#2a9d8f','#e9c46a','#e76f51'],['#efe9e1','#6d597a','#b56576','#eaac8b','#355070'],['#f3efe8','#1d3557','#457b9d','#a8dadc','#e63946'],['#eee8de','#5f6f52','#a9b388','#b99470','#784f33']][key];
+  x.fillStyle=pal[0];x.fillRect(0,0,W,H);
+  if(key%3===0){for(let i=0;i<5;i++){x.fillStyle=pal[1+(i%4)];x.globalAlpha=.85;x.beginPath();x.arc(W*(.2+R()*.6),H*(.25+R()*.5),30+R()*70,0,7);x.fill()}}
+  else if(key%3===1){x.globalAlpha=.9;for(let i=0;i<4;i++){x.fillStyle=pal[1+i];x.beginPath();const y=H*(.35+i*.17);x.moveTo(0,H);x.lineTo(0,y);for(let X=0;X<=W;X+=20)x.lineTo(X,y-Math.sin(X/W*Math.PI*(1+i*.5)+i)*30*R()-10);x.lineTo(W,H);x.fill()}x.fillStyle=pal[4];x.beginPath();x.arc(W*.72,H*.28,26,0,7);x.fill()}
+  else{for(let i=0;i<7;i++){x.fillStyle=pal[1+(i%4)];x.globalAlpha=.88;x.fillRect(W*R()*.75,H*R()*.7,40+R()*120,24+R()*90)}}
+  x.globalAlpha=1;const t=canvasTex(c);t.encoding=THREE.sRGBEncoding;return _artC[key]=t}
+function artAt(g,list){for(const a of list){const w=a.w,v=w[0][0]==='x',sg=w[0][1]==='0'?1:-1,fr=new THREE.Group(),L=a.L,h=a.h;
+    const frame=new THREE.Mesh(new THREE.BoxGeometry(L+.06,h+.06,.035),new THREE.MeshStandardMaterial({color:'#2b2622',roughness:.6}));frame.castShadow=true;fr.add(frame);
+    const mat=new THREE.Mesh(new THREE.PlaneGeometry(L-.02,h-.02),new THREE.MeshStandardMaterial({color:'#f6f3ee',roughness:.9}));mat.position.z=.019;fr.add(mat);
+    const pic=new THREE.Mesh(new THREE.PlaneGeometry(L*.8,h*.76),new THREE.MeshStandardMaterial({map:artTex(a.s*7+(v?3:1)+Math.round(a.c*10)),roughness:.75}));pic.position.z=.021;pic.userData.ownMap=true;fr.add(pic);
+    const off=.09;if(v){fr.position.set(w[1]+sg*off,a.y,a.c);fr.rotation.y=sg>0?Math.PI/2:-Math.PI/2}else{fr.position.set(a.c,a.y,w[1]+sg*off);fr.rotation.y=sg>0?0:Math.PI}
+    fr.traverse(m=>{m.userData.own=true});g.add(fr)}}
 /* device markers inside a focused room: small glowing dots with the device's icon */
 const devDotCache=new Map();
 function devDot(d,on){const key='cy|'+on;if(devDotCache.has(key))return devDotCache.get(key);const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),C=S/2;
@@ -2200,8 +2249,8 @@ function linearize(root){root.traverse(x=>{
     if(m.isMeshBasicMaterial||m.isSpriteMaterial||m.isLineBasicMaterial)m.toneMapped=false;m.needsUpdate=true}})}
 function addLights(scene,box,dark,night){
   const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3()),span=Math.max(s.x,s.z,s.y,4);
-  const hemi=new THREE.HemisphereLight(night?0x8090c0:0xfff8ee,0x6a6258,night?.1:dark?.25:.3),amb=new THREE.AmbientLight(0xffffff,night?.02:0);
-  const dl=new THREE.DirectionalLight(night?0x8899ff:0xfff0dc,night?.1:dark?1.5:2.3);dl.position.set(c.x-span*.55,c.y+span*.85,c.z+span*.7);dl.target.position.copy(c);
+  const hemi=new THREE.HemisphereLight(night?0x8090c0:0xfff8ee,0x6a6258,night?(ui.focus?.24:.1):dark?.25:.3),amb=new THREE.AmbientLight(0xffffff,night?.02:0);
+  const dl=new THREE.DirectionalLight(night?0x8899ff:0xfff0dc,night?(ui.focus?.22:.1):dark?1.5:2.3);dl.position.set(c.x-span*.55,c.y+span*.85,c.z+span*.7);dl.target.position.copy(c);
   dl.castShadow=true;dl.shadow.mapSize.set(HQ?4096:2048,HQ?4096:2048);const sc=dl.shadow.camera;sc.left=sc.bottom=-span;sc.right=sc.top=span;sc.near=.5;sc.far=span*4;dl.shadow.bias=-.0004;dl.shadow.normalBias=.02;
   const list=[hemi,amb,dl,dl.target];scene.add(...list);return list}
 function clearObj(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.userData.own&&x.material){if(x.userData.ownMap)for(const t of['map','normalMap','roughnessMap'])if(x.material[t])x.material[t].dispose();x.material.dispose()}})}
@@ -2244,13 +2293,13 @@ function selHelper(){if(V.helper){V.scene.remove(V.helper);V.helper.geometry.dis
   if(ui.sel){let found=null;V.root.traverse(x=>{if(x.userData.id===ui.sel&&!x.isSprite&&!found)found=x});if(found){V.helper=new THREE.BoxHelper(found,0x2f6fed);V.scene.add(V.helper)}}}
 /* lamps: a pool of point lights sized in steps of 4 for the lights that are on; switching inside a step needs no shader rebuild */
 function lampPool(build){const lamps=[];V.root.traverse(x=>{const L=x.userData.live;if(L&&L.lamp&&ON.has(L.d.id))lamps.push(L)});
-  if(build){V.pool=[];const n=lamps.length?Math.ceil(lamps.length/4)*4:0;for(let i=0;i<n;i++){const pl=new THREE.PointLight(0xffffff,0,ui.night?8:6,2);pl.userData.lin=1;if(i<2&&ui.focus&&V.fstage==='done'&&phOn()){pl.castShadow=true;pl.shadow.mapSize.set(512,512);pl.shadow.bias=-.004;pl.shadow.normalBias=.02;pl.shadow.camera.near=.05;pl.shadow.camera.far=8}V.pool.push(pl);V.root.add(pl)}}
+  if(build){V.pool=[];let all=0;if(ui.focus)V.root.traverse(x=>{const L=x.userData.live;if(L&&L.lamp)all++});const c=Math.max(lamps.length,Math.min(all,12)),n=c?Math.ceil(c/4)*4:0;for(let i=0;i<n;i++){const pl=new THREE.PointLight(0xffffff,0,ui.night?8:6,2);pl.userData.lin=1;if(i<2&&ui.focus&&V.fstage==='done'&&phOn()){pl.castShadow=true;pl.shadow.mapSize.set(512,512);pl.shadow.bias=-.004;pl.shadow.normalBias=.02;pl.shadow.camera.near=.05;pl.shadow.camera.far=8}V.pool.push(pl);V.root.add(pl)}}
   if(lamps.length>V.pool.length)return false;
   V.pool.forEach((pl,i)=>{const L=lamps[i];if(!L){pl.intensity=0;return}pl.intensity=(ui.night?2.6:1.5)*briOf(L.d);pl.color.set(L.lc).convertSRGBToLinear();pl.position.copy(L.g.localToWorld(L.lpos.clone()))});return true}
 function live3D(){const fl=cur();V.root.traverse(x=>{const L=x.userData.live;if(!L)return;const on=ON.has(L.d.id),t=(L.dot?devDot:devTex)(L.d,on),sz=L.sz*(L.fl===fl&&ui.sel===L.d.id?1.3:1);
     if(x.material.map!==t.tex){x.material.map=t.tex;x.material.needsUpdate=true}x.scale.set(sz*t.w,sz*t.h,1);if(L.gl){L.gl.visible=on;L.gl.material.opacity=(ui.night?1:.8)*Math.sqrt(briOf(L.d))}if(L.halo){L.halo.visible=on;L.halo.material.opacity=(ui.night?.95:.7)*Math.sqrt(briOf(L.d))}});
   if(!lampPool(false)){V.sig=null;return render3DView()}
-  {const lk=phLampKey();if(lk!==PHO.lk){PHO.lk=lk;PHO.dirty=true;V.r.shadowMap.needsUpdate=true}}
+  {const lk=phLampKey();if(lk!==PHO.lk){PHO.lk=lk;if(!phRelight())PHO.dirty=true;V.r.shadowMap.needsUpdate=true}}
   selHelper();linearize(V.root);size3D();draw3D();rfUI()}
 function render3DView(reset){
   if(!ensure3D()){$('#v3err').hidden=false;return}
@@ -2262,7 +2311,8 @@ function render3DView(reset){
   const idx=all?doc.floors.map((_,i)=>i):[ui.floor];
   V.root=new THREE.Group();
   const dio=foc&&V.fstage==='done'&&rfDio(foc);
-  if(dio){const g=buildFloor(dio.fl,P,{full:true,labels:false,area:false,devices:wallOn()?W().devices:true,sel:ui.sel,fromAbove:false,skip:dio.skip,city:{cx:(foc.box.x0+foc.box.x1)/2,cz:(foc.box.z0+foc.box.z1)/2,night:ui.night}});g.userData.floor=ui.floor;V.root.add(g)}
+  const dress=dio?dressRoom(foc,dio):null;if(dress&&dress.items.length)dio.fl={...dio.fl,items:dio.fl.items.concat(dress.items)};
+  if(dio){const g=buildFloor(dio.fl,P,{full:true,labels:false,area:false,devices:wallOn()?W().devices:true,sel:ui.sel,fromAbove:false,skip:dio.skip,city:{cx:(foc.box.x0+foc.box.x1)/2,cz:(foc.box.z0+foc.box.z1)/2,night:ui.night}});if(dress)artAt(g,dress.art);g.userData.floor=ui.floor;V.root.add(g)}
   else{let elev=0;idx.forEach((fi,j)=>{const g=buildFloor(doc.floors[fi],P,{full,labels:wallOn()?W().labels:true,area:wallOn()?W().area:true,devices:wallOn()?W().devices:true,sel:fi===ui.floor?ui.sel:null,fromAbove:!idx.includes(fi+1)});g.position.y=elev+(ui.explode?j*2.6:0);elev+=lvlOf(doc.floors[fi]);g.userData.floor=fi;V.root.add(g)})}
   V.scene.add(V.root);V.root.updateMatrixWorld(true);
   const box=new THREE.Box3().setFromObject(V.root);
@@ -2287,7 +2337,7 @@ function pick3D(e){
   rc.setFromCamera(m,V.cam);
   const ghost=o=>{while(o){if(o.userData.ghost)return true;o=o.parent}return false};
   const hits=rc.intersectObject(V.root,true).filter(h=>!ghost(h.object)&&rfInside(h.point));
-  const idOf=o=>{while(o&&!o.userData.id)o=o.parent;return o};
+  const idOf=o=>{while(o&&(!o.userData.id||/^auto\d/.test(o.userData.id)))o=o.parent;return o};
   const hit=hits.find(h=>h.object.isSprite&&h.object.userData.id)||hits.find(h=>idOf(h.object));
   if(!hit){ui.sel=null;rfPopClose();renderAll();return}
   const o=idOf(hit.object);
@@ -2504,13 +2554,13 @@ function phLampKey(){return(V.pool||[]).map(p=>p.intensity.toFixed(2)+p.color.ge
 function phSky(){V.sky=null;if(!phOn())return;const s=new THREE.DirectionalLight(ui.night?0x8090c0:0xfff8ee,0);s.castShadow=true;const m=ui.focus?2048:HQ?2048:1024;s.shadow.mapSize.set(m,m);s.shadow.bias=-.0015;s.shadow.normalBias=.05;
   V.scene.add(s,s.target);V.lights.push(s,s.target);V.sky=s}
 function phBegin(){const L=V.lights;if(!L||!L[2]||!V.home)return false;phQuad();const dl=L[2],hemi=L[0],e=ui.focus&&V.fbox&&rfRoom();
-  PHO.sun=dl.position.clone();PHO.h0=hemi.intensity;PHO.act=true;PHO.n=0;if(PHO.tex){PHO.tex.dispose();PHO.tex=null}const still=!v3Free();PHO.N=e?(still?360:HQ?160:120):(still?160:HQ?96:64);PHO.cap=still?45000:8000;PHO.t0=performance.now();
+  PHO.sun=dl.position.clone();PHO.h0=hemi.intensity;PHO.act=true;PHO.n=0;if(PHO.tex){PHO.tex.dispose();PHO.tex=null}const still=!v3Free();PHO.N=e?(still?220:HQ?160:120):(still?140:HQ?96:64);PHO.cap=still?20000:8000;PHO.t0=performance.now();
   const bx=e?new THREE.Box3(new THREE.Vector3(V.fbox.x0,-.3,V.fbox.z0),new THREE.Vector3(V.fbox.x1,e.H||2.6,V.fbox.z1)):V.home;
   PHO.c=bx.getCenter(new THREE.Vector3());PHO.R=bx.getSize(new THREE.Vector3()).length()/2+.3;
   const s=V.sky;if(s){const sc=s.shadow.camera;sc.left=sc.bottom=-PHO.R;sc.right=sc.top=PHO.R;sc.near=.1;sc.far=PHO.R*4;sc.updateProjectionMatrix();s.target.position.copy(PHO.c);s.target.updateMatrixWorld()}
   const d=PHO.sun.clone().sub(dl.target.position);PHO.sd=d.length();d.normalize();PHO.su=new THREE.Vector3().crossVectors(d,new THREE.Vector3(0,1,0)).normalize();PHO.sv=new THREE.Vector3().crossVectors(d,PHO.su).normalize();return true}
 function phRestore(){if(!PHO.act)return;PHO.act=false;const L=V.lights;if(L&&L[2]&&PHO.sun){L[2].position.copy(PHO.sun);L[0].intensity=PHO.h0}if(V.sky)V.sky.intensity=0;if(V.r)V.r.shadowMap.needsUpdate=true}
-function phStop(){cancelAnimationFrame(PHO.raf);PHO.raf=0;clearTimeout(PHO.tm);phRestore();PHO.ck=null;if(PHO.tex){PHO.tex.dispose();PHO.tex=null}if(PHO.n){PHO.n=0;rfUI()}phBadge()}
+function phStop(){if(PHO.old){PHO.old.dispose();PHO.old=null}cancelAnimationFrame(PHO.raf);PHO.raf=0;clearTimeout(PHO.tm);phRestore();PHO.ck=null;if(PHO.tex){PHO.tex.dispose();PHO.tex=null}if(PHO.n){PHO.n=0;rfUI()}phBadge()}
 function phSample(i){const r=V.r,c=V.cam,sc=V.scene,L=V.lights,dl=L[2],hemi=L[0],s=V.sky,e=c.projectionMatrix.elements,e8=e[8],e9=e[9];
   const a=2*Math.PI*phHal(i+1,7),rr=Math.sqrt(phHal(i+1,5))*PHO.sd*.05;dl.position.copy(PHO.sun).addScaledVector(PHO.su,Math.cos(a)*rr).addScaledVector(PHO.sv,Math.sin(a)*rr);
   if(s){const q=Math.sqrt(Math.random())*.93,t=2*Math.PI*Math.random();s.position.set(q*Math.cos(t),Math.sqrt(1-q*q),q*Math.sin(t)).multiplyScalar(PHO.R*2).add(PHO.c);s.intensity=PHO.h0*1.05;hemi.intensity=PHO.h0*.3}
@@ -2523,15 +2573,20 @@ function phDisplay(){const r=V.r,sc=V.scene,c=V.cam;
     for(const s of[1,2.4]){PHO.bl.uniforms.t.value=PHO.q.texture;PHO.bl.uniforms.d.value.set(s/qw,0);phPass(PHO.bl,PHO.q2);PHO.bl.uniforms.t.value=PHO.q2.texture;PHO.bl.uniforms.d.value.set(0,s/qh);phPass(PHO.bl,PHO.q)}}
   const ac=r.autoClear,bg=sc.background,u=[];sc.background=null;
   try{const h=phHide(true);sc.overrideMaterial=PHO.dm;r.setRenderTarget(null);r.autoClear=true;try{r.render(sc,c)}finally{sc.overrideMaterial=null;for(const o of h)o.visible=true}
-    r.autoClear=false;if(PHO.tex){PHO.show.uniforms.t.value=PHO.tex;PHO.m.material=PHO.show}else{phOutU();PHO.m.material=PHO.out}r.render(PHO.sc,PHO.oc);
+    r.autoClear=false;if(PHO.old&&PHO.n>=16){PHO.old.dispose();PHO.old=null}const st=PHO.tex||PHO.old;if(st){PHO.show.uniforms.t.value=st;PHO.m.material=PHO.show}else{phOutU();PHO.m.material=PHO.out}r.render(PHO.sc,PHO.oc);
     sc.traverse(x=>{if(x.visible&&phUIo(x)){x.layers.enable(1);u.push(x)}});c.layers.set(1);r.render(sc,c)}
   finally{c.layers.set(0);for(const x of u)x.layers.disable(1);sc.background=bg;r.autoClear=ac}}
 /* a touch anywhere pauses the render for a moment, so taps and buttons answer at once */
-document.addEventListener('pointerdown',()=>{PHO.hold=performance.now()+700},true);
+document.addEventListener('pointerdown',()=>{PHO.hold=performance.now()+300},true);
 function phTick(){PHO.raf=0;if(!phOn()||!V.root||!PHO.act)return;if(performance.now()<(PHO.hold||0)){PHO.t0+=16;PHO.raf=requestAnimationFrame(phTick);return}if(phCamKey()!==PHO.k||PHO.dirty||V.moving||V.fly){phStop();draw3D();return}
   phSample(PHO.n++);const last=PHO.n>=PHO.N||performance.now()-PHO.t0>=PHO.cap;if(PHO.n<24||PHO.n%4===0||last)phDisplay();
   /* a slow device stops earlier (about 8 seconds, 45 for the long fixed-angle render) */
   if(!last)PHO.raf=requestAnimationFrame(phTick);else{PHO.N=PHO.n;phRestore();rfUI();phKeep()}phBadge()}
+/* a light switched while the picture stands: fade the picture to the new light instead of starting over (no flash) */
+function phRelight(){if(!phOn()||!V.root||(!PHO.n&&!PHO.old)||phCamKey()!==PHO.k||V.moving||V.fly||!PHO.a||!PHO.f)return false;
+  const n=PHO.tex?0:PHO.n;if(PHO.tex){if(PHO.old)PHO.old.dispose();PHO.old=PHO.tex;PHO.tex=null}
+  cancelAnimationFrame(PHO.raf);PHO.raf=0;phRestore();if(!phBegin()){if(PHO.old){PHO.tex=PHO.old;PHO.old=null}return false}
+  PHO.n=Math.min(n,8);PHO.bq=-1;PHO.ck=phKey();PHO.raf=requestAnimationFrame(phTick);phBadge();return true}
 function phGo(){if(!phOn()||!V.root||V.moving||V.fly||ui.view!=='3d')return;phSize();if(phCamKey()!==PHO.k||PHO.dirty){draw3D();return}
   const key=PHO.ck=phKey(),k0=PHO.k,ok=()=>PHO.ck===key&&PHO.k===k0&&!PHO.dirty&&!PHO.n&&!PHO.raf&&phOn(),m=PHO.mem.get(key);if(m&&phUse(m))return;
   const start=()=>{if(!ok()||!phBegin())return;PHO.raf=requestAnimationFrame(phTick);phBadge()};
@@ -2554,7 +2609,7 @@ async function phKeep(){const key=PHO.ck;if(!key||!PHO.n||PHO.tex)return;const r
 /* called on every draw: true when the photo was shown instead of the live view */
 function phDraw(){if(!phOn())return false;phSize();const k=phCamKey();
   if(k!==PHO.k||PHO.dirty||V.moving||V.fly){if(PHO.n||PHO.raf||PHO.act||PHO.tex)phStop();PHO.k=k;PHO.dirty=false;clearTimeout(PHO.tm);PHO.tm=setTimeout(phGo,V.moving||V.fly?400:250);return false}
-  if(!PHO.n)return false;phDisplay();return true}
+  if(!PHO.n&&!PHO.old)return false;phDisplay();return true}
 function phBadge(){if(typeof PHO==='undefined'||!PHO)return;const b=document.querySelector('#v3bar [data-v3=photo]');if(!b)return;b.hidden=!!V.r&&!phOk();const pct=PHO.raf&&PHO.N?Math.round(PHO.n/PHO.N*100):0;
   b.textContent=(isHe()&&isView()?'📸 רינדור':'📸 Render')+(pct?` ${pct}%`:'');b.classList.toggle('on',phOn());
   const bar=$('#phbar');if(bar){bar.style.width=(PHO.raf?pct:PHO.n?100:0)+'%';bar.classList.toggle('on',!!PHO.raf)}}
@@ -2650,8 +2705,20 @@ function rfSafe(){const C=V.r.domElement.getBoundingClientRect(),ins={l:0,r:0,t:
   const pad=Math.max(12,Math.min(C.width,C.height)*.04);
   return{x:ins.l+pad,y:ins.t+pad,w:Math.max(40,C.width-ins.l-ins.r-2*pad),h:Math.max(40,C.height-ins.t-ins.b-2*pad),W:C.width||1,H:C.height||1}}
 /* the camera spot that shows the whole room as big as possible inside the free part of the view, from a corner, looking down */
+/* the best of the four corner views: the TV, sofa, bed, desk and kitchen face you, nothing hides behind them */
+const AZW={tv_unit:6,tv:6,sofa:3,sofa_l:3,bed_double:4,bed_single:3,shell_bed:4,desk:2.5,armchair:1,wardrobe:1.2,bookshelf:1,dresser:1,kitchen:2.5,counter:2,island:1,stove:1.5,oven:1.5,fridge:1,sink:1,vanity:1.5,bathtub:1,toilet:.6,shower:.6,gym_mat:.5,weight_bench:.8,multi_trainer:1,ps5:.5};
+function rfBestAz(e,th0){const b=e.box,its=e.fl.items.filter(it=>{const x=it.x+it.w/2,y=it.y+it.h/2;return x>b.x0&&x<b.x1&&y>b.z0&&y<b.z1});let best=th0,bs=-1e9;
+  for(let q=0;q<4;q++){const th=Math.PI/4+q*Math.PI/2,cx=Math.sin(th),cz=Math.cos(th);let sc=Math.cos(th-th0)*.4;
+    const cut={x0:cx<0,x1:cx>0,z0:cz<0,z1:cz>0},near=(x,y,m)=>(cut.x0&&x-b.x0<m)||(cut.x1&&b.x1-x<m)||(cut.z0&&y-b.z0<m)||(cut.z1&&b.z1-y<m);
+    for(const it of its){const f=FURN[it.kind];if(!f||f.wall)continue;const w=AZW[it.kind]||(/kitchen|counter|cabinet/.test(it.kind)?1.5:it.w*it.h>.6?.4:0),x=it.x+it.w/2,y=it.y+it.h/2;
+      /* things standing against the open (cut-away) side are left out of the picture; tall ones near it hide the room */
+      if(near(x,y,.25)){sc-=(w||.3)*1.5;continue}
+      if(/wardrobe|bookshelf|fridge|plant_tall|palm|shelf|cabinet|tall|dresser|stairs|multi_trainer/.test(it.kind)&&near(x,y,Math.max(it.w,it.h)/2+.6))sc-=2;
+      if(!w)continue;const a=(it.rot||0)*Math.PI/180;sc+=w*(-Math.sin(a)*cx+Math.cos(a)*cz)}
+    if(sc>bs){bs=sc;best=th}}
+  return best}
 function rfPose(e,keepAz){const b=e.box,H=e.H,tgt=new THREE.Vector3((b.x0+b.x1)/2,H*.3,(b.z0+b.z1)/2),S=rfSafe(),cam=new THREE.PerspectiveCamera(V.cam.fov,S.W/S.H,.1,500);
-  const rel=V.cam.position.clone().sub(V.ctl.target);let th=Math.atan2(rel.x,rel.z);if(!keepAz)th=Math.round((th-Math.PI/4)/(Math.PI/2))*(Math.PI/2)+Math.PI/4;
+  const rel=V.cam.position.clone().sub(V.ctl.target);let th=Math.atan2(rel.x,rel.z);if(!keepAz){th=Math.round((th-Math.PI/4)/(Math.PI/2))*(Math.PI/2)+Math.PI/4;if(!v3Free())th=rfBestAz(e,th)}
   const phi=keepAz?clamp(Math.acos(clamp(rel.y/rel.length(),-1,1)),.35,1.25):.93,pts=[];
   for(const x of[b.x0-.07,b.x1+.07])for(const z of[b.z0-.07,b.z1+.07])for(const y of[-.12,H+.02])pts.push(new THREE.Vector3(x,y,z));
   const v=new THREE.Vector3(),m=d=>{cam.position.setFromSphericalCoords(d,phi,th).add(tgt);cam.lookAt(tgt);cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
