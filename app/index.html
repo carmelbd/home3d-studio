@@ -179,7 +179,7 @@ button.rvchip{cursor:pointer}button.rvchip.on{background:#f5b400;border-color:#f
 body.wall #rvsc{padding:24px 28px 96px}
 @media (max-width:600px){#rvsc{padding:16px 14px 28px}.rvhead h1{font-size:20px;width:100%}}
 #v3.rfmood{background:radial-gradient(90% 80% at 50% 45%,#2a3140 0%,#141820 55%,#07090d 100%)}
-#v3.rfmood #rfnav,#v3.rfmood #rfp{--panel:#161b24;--panel2:rgba(255,255,255,.06);--border:rgba(255,255,255,.1);--text:#eef2f8;--muted:#8d97a8;color-scheme:dark}
+#v3.rfmood #rfnav,#v3.rfmood #rfp{--accent:#2fd3e6;--panel:#161b24;--panel2:rgba(255,255,255,.06);--border:rgba(255,255,255,.1);--text:#eef2f8;--muted:#8d97a8;color-scheme:dark}
 #v3.rfmood .v3bar{background:rgba(22,27,36,.85);border-color:rgba(255,255,255,.1)}#v3.rfmood .v3bar button{color:#dfe5ee}
 #rfnav,#rfp{position:absolute;z-index:2;color:var(--text);background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--border);border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.18)}
 #rfnav{left:12px;top:12px;display:flex;flex-direction:column;padding:6px;width:176px;max-height:calc(100% - 76px)}
@@ -190,6 +190,17 @@ body.wall #rvsc{padding:24px 28px 96px}
 .rfi i{font-style:normal;width:22px;text-align:center;flex:none}.rfi b{font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rfi em{font-style:normal;font-size:11px;opacity:.8}
 .rfi:hover{background:color-mix(in srgb,var(--text) 7%,transparent)}
 .rfi.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:inset 3px 0 0 var(--accent)}
+#rfpop{position:absolute;z-index:3;width:228px;padding:12px 14px;color:#eaf6fa;background:rgba(14,20,28,.82);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(110,230,245,.28);border-radius:16px;box-shadow:0 12px 36px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);font-size:13px;color-scheme:dark}
+#rfpop.in{animation:popin .28s cubic-bezier(.2,.9,.25,1.2)}@keyframes popin{from{opacity:0;transform:scale(.86)}}
+#rfpop::before{content:'';position:absolute;top:calc(var(--ay,40px) - 7px);left:-7px;width:12px;height:12px;background:inherit;border-left:1px solid rgba(110,230,245,.28);border-bottom:1px solid rgba(110,230,245,.28);transform:rotate(45deg)}
+#rfpop.na::before{display:none}#rfpop.l::before{left:auto;right:-7px;transform:rotate(225deg)}
+#rfpop .pt{display:flex;align-items:center;gap:10px}#rfpop .pt>i{font-style:normal;font-size:18px;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:rgba(94,226,240,.1);border:1px solid rgba(94,226,240,.25);flex:none}
+#rfpop .pt.on>i{background:rgba(94,226,240,.22);box-shadow:0 0 14px rgba(94,226,240,.35)}#rfpop .pt>div{flex:1;min-width:0}#rfpop b{display:block;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rfpop small{color:#8fb4bf;font-size:11.5px}
+#rfpop .sw{flex:none;width:46px;height:27px;border-radius:99px;border:0;padding:0;background:#33404c;position:relative;cursor:pointer;transition:background .2s}#rfpop .sw span{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transition:left .2s}
+#rfpop .sw.on{background:#2fd3e6;box-shadow:0 0 12px rgba(47,211,230,.5)}#rfpop .sw.on span{left:22px}[dir=rtl]#rfpop .sw span{left:22px}[dir=rtl]#rfpop .sw.on span{left:3px}
+#rfpop .pb{display:flex;align-items:center;gap:8px;margin-top:12px}#rfpop .pb span{color:#ffd88a}#rfpop .pb em{font-style:normal;color:#8fb4bf;font-size:11.5px;width:34px;text-align:end}
+#rfpop input[type=range]{flex:1;accent-color:#2fd3e6;height:22px}
+#rfpop .pk{margin-top:10px;width:100%;padding:8px;border-radius:10px;border:1px solid rgba(94,226,240,.3);background:rgba(94,226,240,.1);color:#bff6ff;font:inherit;cursor:pointer}
 #rfp{right:12px;top:12px;width:300px;max-height:calc(100% - 76px);overflow:auto;padding:14px;animation:rfin .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes rfin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 .rfpt{display:flex;align-items:center;gap:11px;margin-bottom:12px}.rfpt>i{font-style:normal;font-size:22px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--rc) 35%,var(--panel2));flex:none}
@@ -444,7 +455,7 @@ body.wall[data-wt=nordic] .wcard.glass,body.wall[data-wt=nordic] .wscene,body.wa
   <aside id="palette"><div class="psearch"><input id="pq" type="search" placeholder="🔍 Search products…" autocomplete="off" spellcheck="false"></div><div id="pal"></div><p id="pnone" class="muted" hidden>Nothing matches. Try another word.</p></aside>
   <section id="stage"><div class="wsky"><i></i><i></i><i></i><i></i></div><div id="hint"></div><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg><div class="zbar" id="zbar"><button data-z="out" title="Zoom out">−</button><button data-z="in" title="Zoom in">+</button><button data-z="fit" title="Show the whole floor">Fit</button></div>
     <div id="v3" hidden><div id="v3err" hidden>The 3D engine could not load. Check your internet connection and reload the page.</div>
-      <div class="v3bar" id="v3bar"><button data-v3="floor">This floor</button><button data-v3="all">Whole house</button><button data-v3="full">Full-height walls</button><button data-v3="explode">↕ Explode</button><button data-v3="night">🌙 Night</button><button data-v3="lights">💡 All lights</button><button data-v3="reset">Reset view</button><button data-v3="photo" title="Render: when the view stands still, the picture turns into a photo-quality render (soft shadows, light from the sky, lamp glow). Device icons stay live.">📸 Render</button><button id="hqBtn" title="HD: sharper textures, finer shadows and soft shading in corners. Heavier on slow devices.">✨ HD</button></div><div id="rfnav" hidden></div><div id="rfp" hidden></div><div id="phbar"></div></div>
+      <div class="v3bar" id="v3bar"><button data-v3="floor">This floor</button><button data-v3="all">Whole house</button><button data-v3="full">Full-height walls</button><button data-v3="explode">↕ Explode</button><button data-v3="night">🌙 Night</button><button data-v3="lights">💡 All lights</button><button data-v3="reset">Reset view</button><button data-v3="photo" title="Render: when the view stands still, the picture turns into a photo-quality render (soft shadows, light from the sky, lamp glow). Device icons stay live.">📸 Render</button><button id="hqBtn" title="HD: sharper textures, finer shadows and soft shading in corners. Heavier on slow devices.">✨ HD</button></div><div id="rfnav" hidden></div><div id="rfp" hidden></div><div id="rfpop" hidden></div><div id="phbar"></div></div>
   <div id="rv" hidden></div>
   <div id="wall" hidden><div class="wz" data-pos="tl"></div><div class="wz" data-pos="tc"></div><div class="wz" data-pos="tr"></div><div class="wz" data-pos="bl"></div><div class="wz" data-pos="bc"></div><div class="wz" data-pos="br"></div></div>
     <div class="wbar off" id="wallBar" hidden><button data-w="v2d">2D</button><button data-w="v3d">3D</button><button data-w="vrooms">▦ Rooms</button><button data-w="all">🏠 Whole house</button><button data-w="night">🌙 Night</button><button data-w="lights">💡 All lights</button><button data-w="reset">⟲ Reset view</button><button data-w="lang">🌐 עברית</button><button data-w="set">⚙ Settings</button><button data-w="exit">✕ Exit</button></div>
@@ -1705,7 +1716,7 @@ function renderPlan(){
   const is3=ui.view==='3d',isR=ui.view==='rooms';svg.style.display=is3||isR?'none':'';$('#zbar').style.display=is3||isR?'none':'';$('#v3').hidden=!is3;$('#rv').hidden=!isR;$('#hint').hidden=isR&&!hintMsg;
   let h;
   if(hintMsg)h=hintMsg;
-  else if(is3)h=!v3Free()?(isView()&&isHe()?'הקישו על חדר כדי לראות אותו · הקישו על אור כדי להדליק אותו':'Tap a room to see it · tap a light to switch it'):isView()&&isHe()?'גררו כדי לסובב · שתי אצבעות להזזה ולזום · הקישו על אור כדי להדליק אותו':'Drag to rotate · right-drag to pan · scroll to zoom · click a light to switch it';
+  else if(is3)h=!v3Free()?(ui.focus?(isView()&&isHe()?'הקישו על נקודה כדי לשלוט במכשיר':'Tap a dot to control its device'):isView()&&isHe()?'הקישו על חדר כדי לראות אותו':'Tap a room to see it'):isView()&&isHe()?'גררו כדי לסובב · שתי אצבעות להזזה ולזום · הקישו על אור כדי להדליק אותו':'Drag to rotate · right-drag to pan · scroll to zoom · click a light to switch it';
   else if(ui.preview)h='Preview — tap lights, switches and plugs to see them react';
   else if(ui.tool==='draw'&&ui.extend)h=`Drag a rectangle touching “${(cur().rooms.find(x=>x.id===ui.extend)||{}).name}” to add a section · Esc to cancel`;
   else if(ui.tool==='draw')h=`Drag on the plan to draw: ${ROOM_LABEL[ui.drawType]} · Esc to cancel`;
@@ -2120,11 +2131,10 @@ function rugTex(w,d){const k=w.toFixed(2)+'x'+d.toFixed(2);let c=_rugC.get(k);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 /* device markers inside a focused room: small glowing dots with the device's icon */
 const devDotCache=new Map();
-function devDot(d,on){const k=DEV[d.kind],key=d.kind+'|'+on;if(devDotCache.has(key))return devDotCache.get(key);const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
-  let col=on&&k.domain==='light'?'#ffc56b':on?'#5eead4':(k.color||'#5eead4');if(!/^#[0-9a-f]{6}$/i.test(col))col='#5eead4';
-  const g=x.createRadialGradient(S/2,S/2,S*.2,S/2,S/2,S/2);g.addColorStop(0,col+(on?'cc':'77'));g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,S,S);
-  x.beginPath();x.arc(S/2,S/2,S*.27,0,7);x.fillStyle='rgba(12,16,24,.85)';x.fill();x.lineWidth=S*.045;x.strokeStyle=col;x.stroke();
-  x.font=`${S*.24}px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.globalAlpha=on?1:.8;x.fillText(k.emoji,S/2,S/2+S*.015);
+function devDot(d,on){const key='cy|'+on;if(devDotCache.has(key))return devDotCache.get(key);const S=128,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),C=S/2;
+  const g=x.createRadialGradient(C,C,S*.12,C,C,C);g.addColorStop(0,`rgba(64,226,245,${on?.62:.3})`);g.addColorStop(.45,`rgba(64,226,245,${on?.22:.1})`);g.addColorStop(1,'rgba(64,226,245,0)');x.fillStyle=g;x.fillRect(0,0,S,S);
+  x.beginPath();x.arc(C,C,S*.19,0,7);x.fillStyle='rgba(6,28,36,.62)';x.fill();x.lineWidth=S*.045;x.strokeStyle=on?'#8ff3ff':'rgba(94,226,240,.8)';x.stroke();
+  x.beginPath();x.arc(C,C,S*.085,0,7);x.fillStyle=on?'#e6fdff':'rgba(94,226,240,.9)';x.shadowColor='#5ee9f7';x.shadowBlur=on?S*.08:0;x.fill();
   const t=canvasTex(c);t.encoding=THREE.sRGBEncoding;const r={tex:t,w:1,h:1};devDotCache.set(key,r);return r}
 function buildFloor(fl,P,o){_glassView=o.city?(o.city.night?'n':'d'):null;
   const g=new THREE.Group(),H=o.full?(+fl.ch||2.7):H_CUT,lvl=lvlOf(fl),holes=stairHoles(fl);
@@ -2165,7 +2175,7 @@ function buildFloor(fl,P,o){_glassView=o.city?(o.city.night?'n':'d'):null;
       if(!(B&&(e.ax==='h'?(k.z0&&nr(e.c,B.z0))||(k.z1&&nr(e.c,B.z1)):(k.x0&&nr(e.c,B.x0))||(k.x1&&nr(e.c,B.x1)))))cityAt(g,e,a,a+it.w,o.city,.03)}}
   if(o.devices){const dy=o.full?1.6:1.4;
     for(const d of fl.devices){const k=DEV[d.kind],on=ON.has(d.id),b=btnOf(d),t=ui.focus?devDot(d,on):devTex(d,on),sz0={s:.42,m:.52,l:.68}[b.size]*(ui.focus?.85:1),sz=sz0*(o.sel===d.id?1.3:1);
-      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t.tex,transparent:true,opacity:b.op}));sp.renderOrder=10;sp.scale.set(sz*t.w,sz*t.h,1);sp.position.set(d.x,dy,d.y);sp.userData.id=d.id;sp.userData.own=true;const live=sp.userData.live={d,fl,sz:sz0,dot:!!ui.focus};g.add(sp);
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t.tex,transparent:true,opacity:ui.focus?1:b.op,depthTest:!ui.focus}));sp.renderOrder=10;sp.scale.set(sz*t.w,sz*t.h,1);sp.position.set(d.x,dy,d.y);sp.userData.id=d.id;sp.userData.own=true;const live=sp.userData.live={d,fl,sz:sz0,dot:!!ui.focus};g.add(sp);
       const ring=mesh(new THREE.CircleGeometry(.16,24),mat(b.color,{opacity:.55*b.op}),false);ring.rotation.x=-Math.PI/2;ring.position.set(d.x,.025,d.y);ring.visible=!ui.focus;g.add(ring);
       const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(d.x,.03,d.y),new THREE.Vector3(d.x,dy-.25,d.y)]),new THREE.LineBasicMaterial({color:b.color,transparent:true,opacity:.6*b.op}));ln.userData.own=true;ln.visible=!ui.focus;g.add(ln);
       /* every light gets its lamp even when off (intensity 0): switching then never changes the light count, so no shader rebuilds */
@@ -2204,7 +2214,7 @@ function ensure3D(){
   V.r=new THREE.WebGLRenderer({antialias:true,alpha:true});V.r.setClearColor(0x000000,0);V.r.setPixelRatio(prOf());V.r.shadowMap.autoUpdate=false;V.r.shadowMap.enabled=true;V.r.shadowMap.type=THREE.PCFSoftShadowMap;realR(V.r);
   $('#v3').prepend(V.r.domElement);
   V.scene=new THREE.Scene();V.cam=new THREE.PerspectiveCamera(40,1,.1,500);
-  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',()=>{if(ui.focus&&V.fstage==='done')rfFront();else if(ui.focus&&V.cb)rfClipSet(V.cb);draw3D()});V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true;clearTimeout(V.prT);prSet(prMove())});V.ctl.addEventListener('end',()=>{V.moving=false;prLearn();clearTimeout(V.prT);V.prT=setTimeout(()=>{if(!V.moving){prSet(prOf());draw3D()}},180)});
+  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',()=>{if(ui.focus&&V.fstage==='done')rfFront();else if(ui.focus&&V.cb)rfClipSet(V.cb);draw3D();rfPopPlace()});V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true;clearTimeout(V.prT);prSet(prMove())});V.ctl.addEventListener('end',()=>{V.moving=false;prLearn();clearTimeout(V.prT);V.prT=setTimeout(()=>{if(!V.moving){prSet(prOf());draw3D()}},180)});
   new ResizeObserver(size3D).observe($('#v3'));
   let down=null;const el=V.r.domElement;
   const pts=new Set();let multi=false;
@@ -2236,9 +2246,9 @@ function selHelper(){if(V.helper){V.scene.remove(V.helper);V.helper.geometry.dis
 function lampPool(build){const lamps=[];V.root.traverse(x=>{const L=x.userData.live;if(L&&L.lamp&&ON.has(L.d.id))lamps.push(L)});
   if(build){V.pool=[];const n=lamps.length?Math.ceil(lamps.length/4)*4:0;for(let i=0;i<n;i++){const pl=new THREE.PointLight(0xffffff,0,ui.night?8:6,2);pl.userData.lin=1;if(i<2&&ui.focus&&V.fstage==='done'&&phOn()){pl.castShadow=true;pl.shadow.mapSize.set(512,512);pl.shadow.bias=-.004;pl.shadow.normalBias=.02;pl.shadow.camera.near=.05;pl.shadow.camera.far=8}V.pool.push(pl);V.root.add(pl)}}
   if(lamps.length>V.pool.length)return false;
-  V.pool.forEach((pl,i)=>{const L=lamps[i];if(!L){pl.intensity=0;return}pl.intensity=ui.night?2.6:1.5;pl.color.set(L.lc).convertSRGBToLinear();pl.position.copy(L.g.localToWorld(L.lpos.clone()))});return true}
+  V.pool.forEach((pl,i)=>{const L=lamps[i];if(!L){pl.intensity=0;return}pl.intensity=(ui.night?2.6:1.5)*briOf(L.d);pl.color.set(L.lc).convertSRGBToLinear();pl.position.copy(L.g.localToWorld(L.lpos.clone()))});return true}
 function live3D(){const fl=cur();V.root.traverse(x=>{const L=x.userData.live;if(!L)return;const on=ON.has(L.d.id),t=(L.dot?devDot:devTex)(L.d,on),sz=L.sz*(L.fl===fl&&ui.sel===L.d.id?1.3:1);
-    if(x.material.map!==t.tex){x.material.map=t.tex;x.material.needsUpdate=true}x.scale.set(sz*t.w,sz*t.h,1);if(L.gl)L.gl.visible=on;if(L.halo)L.halo.visible=on});
+    if(x.material.map!==t.tex){x.material.map=t.tex;x.material.needsUpdate=true}x.scale.set(sz*t.w,sz*t.h,1);if(L.gl){L.gl.visible=on;L.gl.material.opacity=(ui.night?1:.8)*Math.sqrt(briOf(L.d))}if(L.halo){L.halo.visible=on;L.halo.material.opacity=(ui.night?.95:.7)*Math.sqrt(briOf(L.d))}});
   if(!lampPool(false)){V.sig=null;return render3DView()}
   {const lk=phLampKey();if(lk!==PHO.lk){PHO.lk=lk;PHO.dirty=true;V.r.shadowMap.needsUpdate=true}}
   selHelper();linearize(V.root);size3D();draw3D();rfUI()}
@@ -2278,9 +2288,11 @@ function pick3D(e){
   const ghost=o=>{while(o){if(o.userData.ghost)return true;o=o.parent}return false};
   const hits=rc.intersectObject(V.root,true).filter(h=>!ghost(h.object)&&rfInside(h.point));
   const idOf=o=>{while(o&&!o.userData.id)o=o.parent;return o};
-  const hit=hits.find(h=>h.object.isSprite)||hits.find(h=>idOf(h.object));
-  if(!hit){ui.sel=null;renderAll();return}
-  const o=idOf(hit.object);let f=o;while(f&&f.userData.floor===undefined)f=f.parent;
+  const hit=hits.find(h=>h.object.isSprite&&h.object.userData.id)||hits.find(h=>idOf(h.object));
+  if(!hit){ui.sel=null;rfPopClose();renderAll();return}
+  const o=idOf(hit.object);
+  if(ui.focus&&hit.object.isSprite){const dv=doc.floors.flatMap(q=>q.devices).find(x=>x.id===o.userData.id);if(dv){rfPopOpen(dv);return}}
+  rfPopClose();let f=o;while(f&&f.userData.floor===undefined)f=f.parent;
   if(f&&!isView())ui.floor=f.userData.floor;ui.sel=o.userData.id;
   if(isView()){const dv=doc.floors.flatMap(q=>q.devices).find(x=>x.id===ui.sel);ui.sel=null;if(dv)toggleDev(dv);else if(rfPick(o,f))return;renderAll();return}
   const d=cur().devices.find(x=>x.id===ui.sel);
@@ -2601,7 +2613,7 @@ function TNen(raw){const pm=raw.match(/^([^֐-׿A-Za-z]*)(.*?)([^֐-׿A-Za-z0-9]
 const T=s=>isHe()?(HE[s]??s):s;
 /* ---------- Room focus: tap a room and the camera flies to it at the best angle to use it. The rest of the house is cut away
    (the two walls facing you are opened like a doll's house), and a panel shows the room's devices. Nothing in the design changes ---------- */
-Object.assign(HE,{'Whole floor':'כל הקומה','Back to the whole floor':'חזרה לכל הקומה','Show or hide the room list':'הצגה או הסתרה של רשימת החדרים','No devices in this room yet':'אין עדיין מכשירים בחדר הזה','Lights':'אורות','Save photo':'שמירת תמונה'});
+Object.assign(HE,{'Whole floor':'כל הקומה','Back to the whole floor':'חזרה לכל הקומה','Show or hide the room list':'הצגה או הסתרה של רשימת החדרים','No devices in this room yet':'אין עדיין מכשירים בחדר הזה','Lights':'אורות','Save photo':'שמירת תמונה','Show camera':'הצגת מצלמה','More':'עוד','On / off':'הפעלה / כיבוי'});
 function rfList(){const cfg=RV(),hr=new Set(isView()?cfg.hideRooms:[]);return roomsData().map(x=>({...x,rooms:x.rooms.map((o,i)=>({...o,i})).filter(o=>!hr.has(o.r.id))}))}
 function rfRoom(){const f=ui.focus;if(!f)return null;if(ui.view!=='3d'||ui.v3all||f.fi!==ui.floor){rfDrop();return null}
   const d=roomsData()[f.fi],e=d&&d.rooms.find(x=>rvKey(x.r)===f.key);if(!e){rfDrop();return null}
@@ -2686,7 +2698,8 @@ function rfUI(){const nav=$('#rfnav'),pn=$('#rfp');if(!nav)return;const on=ui.vi
     h+='</div>'}
   nav.dir=he?'rtl':'';if(nav.dataset.h!==h){const st=(nav.querySelector('.rfl')||{}).scrollTop||0;nav.innerHTML=h;nav.dataset.h=h;const l=nav.querySelector('.rfl');if(l)l.scrollTop=st}
   {const l=nav.querySelector('.rfl'),o=l&&l.querySelector('.rfi.on'),k=e?e.fi+'|'+rvKey(e.r):'';if(o&&V.rfsk!==k){V.rfsk=k;if(l.scrollWidth>l.clientWidth+4){const lb=l.getBoundingClientRect(),ob=o.getBoundingClientRect();if(ob.left<lb.left||ob.right>lb.right)l.scrollLeft+=ob.left-lb.left-(lb.width-ob.width)/2}}}
-  if(!e){pn.hidden=true;rfPlace();return}
+  if(!e){pn.hidden=true;rfPopClose();rfPlace();return}
+  rfPopSync();
   const hd=new Set(isView()?RV().hide:[]),devs=e.devs.filter(d=>!hd.has(d.id)),ls=devs.filter(isLamp),lit=ls.filter(d=>ON.has(d.id)).length,
     sens=ha.on?devs.filter(d=>d.kind==='temp'||d.kind==='humidity'):[],rest=devs.filter(d=>!sens.includes(d)),area=e.parts.reduce((a,x)=>a+groupArea(e.fl,x),0);
   const sv=sens.map(d=>{const s=haState(d);return s&&s.state!=='unavailable'&&s.state!=='unknown'?`<span>${DEV[d.kind].emoji} ${esc(s.state)}${d.kind==='temp'?'°':'%'}</span>`:''}).join('');
@@ -2697,6 +2710,29 @@ function rfUI(){const nav=$('#rfnav'),pn=$('#rfp');if(!nav)return;const on=ui.vi
     (phOn()&&PHO.n&&!PHO.raf?`<button class="rfpl rfsh" data-rf="shot">📸 ${T('Save photo')} <b>⬇</b></button>`:'')+
     (rest.length?`<div class="dgrid">${rest.map(tile).join('')}</div>`:`<p class="rfpn">${T('No devices in this room yet')}</p>`);
   pn.hidden=false;pn.dir=he?'rtl':'';if(pn.dataset.h!==ph){const st=pn.scrollTop;pn.innerHTML=ph;pn.dataset.h=ph;pn.scrollTop=st}rfPlace()}
+/* ---------- a small control card next to a device dot in a focused room ---------- */
+const BRI={};
+function briOf(d){const s=ha.on&&haState(d);if(s&&s.attributes&&s.attributes.brightness)return Math.max(.08,s.attributes.brightness/255);return BRI[d.id]==null?1:Math.max(.08,BRI[d.id])}
+function rfPopClose(){const p=$('#rfpop');if(p&&!p.hidden){p.hidden=true;p.dataset.id='';p.dataset.h=''}}
+function rfPopOpen(d){const p=$('#rfpop');if(!p)return;if(p.dataset.id===d.id&&!p.hidden){rfPopClose();return}p.dataset.id=d.id;p.dataset.h='';p.hidden=false;rfPopSync(true)}
+function rfPopSync(anim){const p=$('#rfpop');if(!p||p.hidden)return;const d=doc.floors.flatMap(f=>f.devices).find(x=>x.id===p.dataset.id),e=rfRoom();
+  if(!d||!e||!e.devs.includes(d)){rfPopClose();return}
+  const k=DEV[d.kind],on=ON.has(d.id),lamp=isLamp(d),tg=k.tap==='toggle',cam=ha.on&&(d.kind==='camera'||d.kind==='doorbell')&&stOf(d.entity),pct=Math.round(briOf(d)*100);
+  const h=`<div class="pt${on?' on':''}"><i>${k.emoji}</i><div><b>${esc(TN(devShort(d,e.r)))}</b><small>${esc(stT(devState(d)))}</small></div>${tg?`<button class="sw${on?' on':''}" data-pop="t" aria-label="${T('On / off')}"><span></span></button>`:''}</div>`+
+    (lamp?`<div class="pb"><span>☀</span><input type="range" min="5" max="100" step="1" value="${pct}" data-pop="b"><em>${pct}%</em></div>`:'')+
+    (cam?`<button class="pk" data-pop="cam">📹 ${T('Show camera')}</button>`:!tg&&ha.on&&validEntity(d)?`<button class="pk" data-pop="more">${T('More')} ›</button>`:'');
+  if(p.dataset.h!==h){const r=p.querySelector('[data-pop="b"]');if(V.popDrag&&r){const t=document.createElement('div');t.innerHTML=h;p.querySelector('.pt').replaceWith(t.querySelector('.pt'))}else p.innerHTML=h;p.dataset.h=h}
+  p.dir=isHe()?'rtl':'';p.classList.toggle('in',!!anim);rfPopPlace()}
+function rfPopPlace(){const p=$('#rfpop');if(!p||p.hidden||!V.cam)return;let sp=null;V.root.traverse(x=>{if(x.isSprite&&x.userData.live&&x.userData.id===p.dataset.id)sp=x});if(!sp)return;
+  const v=sp.getWorldPosition(new THREE.Vector3()).project(V.cam),C=$('#v3').getBoundingClientRect(),cv=V.r.domElement.getBoundingClientRect(),x=cv.left-C.left+(v.x+1)/2*cv.width,y=cv.top-C.top+(1-v.y)/2*cv.height,
+    W=p.offsetWidth||220,Hh=p.offsetHeight||90,gap=26,right=x+gap+W<C.width-8&&!(C.width>700&&!$('#rfp').hidden&&x+gap+W>$('#rfp').getBoundingClientRect().left-C.left-8)||x-gap-W<8;
+  const lx=right?x+gap:x-gap-W,cl=Math.min(Math.max(8,lx),C.width-W-8);p.classList.toggle('l',!right);p.classList.toggle('na',Math.abs(cl-lx)>2);p.style.left=Math.round(cl)+'px';p.style.top=Math.round(Math.abs(cl-lx)>2?Math.min(y+22,C.height-Hh-8):Math.min(Math.max(8,y-Hh/2),C.height-Hh-8))+'px';p.style.setProperty('--ay',Math.round(y-Math.min(Math.max(8,y-Hh/2),C.height-Hh-8))+'px')}
+$('#rfpop').addEventListener('click',e=>{const b=e.target.closest('[data-pop]');if(!b)return;const p=$('#rfpop'),d=doc.floors.flatMap(f=>f.devices).find(x=>x.id===p.dataset.id);if(!d)return;const a=b.dataset.pop;
+  if(a==='t'){toggleDev(d);renderAll()}else if(a==='cam')camOpen(d.entity,d.name);else if(a==='more')haMore(d.entity)});
+$('#rfpop').addEventListener('input',e=>{const r=e.target.closest('[data-pop="b"]');if(!r)return;const p=$('#rfpop'),d=doc.floors.flatMap(f=>f.devices).find(x=>x.id===p.dataset.id);if(!d)return;const v=+r.value;
+  r.nextElementSibling.textContent=v+'%';BRI[d.id]=v/100;if(!ON.has(d.id)&&!ha.on)ON.add(d.id);clearTimeout(V.briT);V.briT=setTimeout(()=>{if(ha.on&&validEntity(d))hass().callService('light','turn_on',{entity_id:d.entity,brightness_pct:v}).catch(err=>flash(`${d.name}: ${err.message||'Home Assistant refused'}`));live3D()},ha.on?250:60)});
+$('#rfpop').addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('[data-pop="b"]'))V.popDrag=true});addEventListener('pointerup',()=>{if(V.popDrag){V.popDrag=false;setTimeout(rfPopSync,80)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')rfPopClose()});
 /* keep the list and panel clear of the wall display's clock, weather and scene buttons */
 function rfPlace(){const nav=$('#rfnav'),pn=$('#rfp'),C=$('#v3').getBoundingClientRect();let tl=0,tr=0,bl=0,br=0;
   if(WALL.on)for(const z of document.querySelectorAll('#wall .wz')){if(!z.children.length)continue;const R=z.getBoundingClientRect();if(!R.height||!R.width)continue;const p=z.dataset.pos,left=p[1]==='l'||(p[1]==='c'&&R.left<C.left+C.width*.3),right=p[1]==='r'||(p[1]==='c'&&R.right>C.right-C.width*.3);
