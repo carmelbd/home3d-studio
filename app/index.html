@@ -2297,7 +2297,7 @@ function ensure3D(){
   V.r=new THREE.WebGLRenderer({antialias:true,alpha:true});V.r.setClearColor(0x000000,0);V.r.setPixelRatio(prOf());V.r.shadowMap.autoUpdate=false;V.r.shadowMap.enabled=true;V.r.shadowMap.type=THREE.PCFSoftShadowMap;realR(V.r);
   $('#v3').prepend(V.r.domElement);
   V.scene=new THREE.Scene();V.cam=new THREE.PerspectiveCamera(40,1,.1,500);
-  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',()=>{if(ui.focus&&V.fstage==='done')rfFront();else if(ui.focus&&V.cb)rfClipSet(V.cb);draw3D();rfPopPlace()});V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true;clearTimeout(V.prT);prSet(prMove())});V.ctl.addEventListener('end',()=>{V.moving=false;prLearn();clearTimeout(V.prT);V.prT=setTimeout(()=>{if(!V.moving){prSet(prOf());draw3D()}},180)});
+  V.ctl=new THREE.OrbitControls(V.cam,V.r.domElement);V.ctl.maxPolarAngle=Math.PI*.48;V.ctl.addEventListener('change',()=>{if(ui.focus&&V.fstage==='done')rfFront();else if(ui.focus&&V.cb)rfClipSet(V.cb);draw3D();rfPopPlace()});V.ctl.addEventListener('start',()=>{WALL.pause=Date.now()+20000;V.mv=[];V.moving=true;clearTimeout(V.prT);prSet(prMove())});V.ctl.addEventListener('end',()=>{V.moving=false;if(V.ffWait){V.ffWait=false;rfFront()}prLearn();clearTimeout(V.prT);V.prT=setTimeout(()=>{if(!V.moving){prSet(prOf());draw3D()}},180)});
   new ResizeObserver(size3D).observe($('#v3'));
   let down=null;const el=V.r.domElement;
   const pts=new Set();let multi=false;
@@ -2561,7 +2561,7 @@ function fxDraw(){const r=V.r,s=V.fx.ssao,u=s.ssaoMaterial.uniforms,sc=V.scene,o
 var PHO={n:0,N:0,k:'',dirty:true,mem:new Map()};
 function phOk(){if(PHO.ok!==undefined)return PHO.ok;const r=V.r;if(!r)return false;
   try{PHO.ok=!!(r.capabilities.isWebGL2&&(r.extensions.has('EXT_color_buffer_float')||r.extensions.has('EXT_color_buffer_half_float')))}catch(e){PHO.ok=false}return PHO.ok}
-function phOn(){if(!PHO)return false;try{if(localStorage.getItem('home3d-photo')==='0')return false}catch(e){}return phOk()}
+function phOn(){if(!PHO)return false;try{if(localStorage.getItem('home3d-photo')!=='1')return false}catch(e){return false}return phOk()}
 const phUIo=o=>(o.isSprite&&!o.userData.halo)||o.isLine||o.isPoints;
 function phHide(depth){const h=[];V.scene.traverse(o=>{if(o.visible&&(phUIo(o)||depth&&fxOverlay(o)))h.push(o)});for(const o of h)o.visible=false;return h}
 function phHal(i,b){let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r}
@@ -2720,7 +2720,7 @@ function rfDio(e){const fl=e.fl,rs=[...new Set(e.parts.flatMap(p=>groupOf(fl,p))
     front=(x,y)=>(k.x0&&Math.abs(x-b.x0)<.2)||(k.x1&&Math.abs(x-b.x1)<.2)||(k.z0&&Math.abs(y-b.z0)<.2)||(k.z1&&Math.abs(y-b.z1)<.2);
   const items=fl.items.filter(it=>{const x=it.x+it.w/2,y=it.y+it.h/2;return inR(x,y,.12)&&!front(x,y)});
   return{fl:{...fl,rooms:rs,items,devices:fl.devices.filter(d=>inR(d.x,d.y,.05))},skip:k}}
-function rfFront(){if(!V.fbox)return;const k=rfSides(V.fbox),key=[k.x0,k.x1,k.z0,k.z1].join();if(key===V.ffk)return;V.ffk=key;cancelAnimationFrame(V.frq);V.frq=requestAnimationFrame(()=>{if(ui.focus&&V.fstage==='done')render3DView()})}
+function rfFront(){if(!V.fbox)return;if(V.moving){V.ffWait=true;return}const k=rfSides(V.fbox),key=[k.x0,k.x1,k.z0,k.z1].join();if(key===V.ffk)return;V.ffk=key;cancelAnimationFrame(V.frq);V.frq=requestAnimationFrame(()=>{if(ui.focus&&V.fstage==='done')render3DView()})}
 /* the cut-away box: the walls on the side you look from are cut at their inner face, the far walls stay */
 function rfClipSet(b){V.cb=b;if(!V.clip)return;const c=V.cam.position,T=.075,O=.09,
   f=[c.x<b.x0,c.x>b.x1,c.z<b.z0,c.z>b.z1],x0=f[0]?b.x0+T:b.x0-O,x1=f[1]?b.x1-T:b.x1+O,z0=f[2]?b.z0+T:b.z0-O,z1=f[3]?b.z1-T:b.z1+O;
