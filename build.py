@@ -31,6 +31,9 @@ swap("</head>", "<style>#exportBtn{display:none!important}</style>\n</head>")
 # HD quality lives in the designer itself (✨ HD button, off by default in Home Assistant). The Studio starts with it on.
 swap("const HD_DEF=false;", "const HD_DEF=true;")
 
+# Room pictures (tap a room for its own picture) is a setting, off in Home Assistant. The Studio starts with it on.
+swap("const RP_DEF=false;", "const RP_DEF=true;")
+
 out = root / "app" / "index.html"
 out.parent.mkdir(exist_ok=True)
 out.write_text(html)
